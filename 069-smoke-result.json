@@ -1,0 +1,556 @@
+{
+  "generatedAt": "2026-12-09T14:30:36.666Z",
+  "page": "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/index.html",
+  "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
+  "total": 105,
+  "passed": 105,
+  "failed": 0,
+  "checks": [
+    {
+      "name": "页面加载完成且三个内核对象就绪",
+      "ok": true,
+      "detail": "{\"ready\":\"complete\",\"kernel\":true,\"presets\":true,\"nonconvex\":true}"
+    },
+    {
+      "name": "初始 step-1：k=0.000、b=0.000、J=9.981、迭代 0",
+      "ok": true,
+      "detail": "{\"k\":\"0.000\",\"b\":\"0.000\",\"J\":\"9.981\",\"iter\":\"0\"}"
+    },
+    {
+      "name": "初始 step-1 高亮数据空间且状态「已暂停」",
+      "ok": true,
+      "detail": "{\"step\":\"step-1\",\"tag\":\"第 1 步 · 高亮 数据空间\",\"pill\":\"⏸ 已暂停\"}"
+    },
+    {
+      "name": "J 与 MSE 没有混用：MSE ≈ 2J（9.981 vs 19.96），Σe²=798.5",
+      "ok": true,
+      "detail": "{\"J\":\"9.981\",\"MSE\":\"19.96\",\"SSE\":\"798.5\"}"
+    },
+    {
+      "name": "初始数据集 clean、α=0.1000、五步按钮齐全",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.1000\",\"steps\":5}"
+    },
+    {
+      "name": "参数图可拖动当前点换起点",
+      "ok": true,
+      "detail": "{\"beforeDrag\":{\"k\":\"0.000\",\"b\":\"0.000\"},\"afterDrag\":{\"k\":\"0.508\",\"b\":\"0.654\"}}"
+    },
+    {
+      "name": "重置回到起点 (0,0) 且迭代为 0",
+      "ok": true,
+      "detail": "{\"step\":\"0\",\"k\":\"0.000\",\"b\":\"0.000\"}"
+    },
+    {
+      "name": "单步动画结束后保留高亮轨迹和实际落点",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "单步后「本步 ΔJ」显示负值并标注下降，重置清空",
+      "ok": true,
+      "detail": "{\"first\":{\"dj\":\"-9.7281\",\"note\":\"下降\",\"iter\":\"1\"},\"second\":{\"dj\":\"-0.1683\",\"note\":\"下降\",\"iter\":\"2\"},\"resetDj\":{\"dj\":\"—\",\"note\":\"尚未迭代\",\"iter\":\"0\"}}"
+    },
+    {
+      "name": "读数可复算（初始 k=b=0）：J = 1/(2n)Σe²、MSE = 2J、SSE = 2nJ、梯度与 −α∇J",
+      "ok": true,
+      "detail": "{\"k\":0,\"b\":0,\"J\":9.980780194000001,\"dk\":-13.141029488500005,\"db\":-0.5000199999999999,\"n\":40,\"shownJ\":\"9.981\",\"shownSse\":\"798.5\",\"shownMse\":\"19.96\",\"shownDk\":\"-13.141\",\"shownDb\":\"-0.500\",\"shownStep\":\"(+1.314, +0.050)\",\"alpha\":0.1}"
+    },
+    {
+      "name": "点 step-1 自动套用 dataset=clean、α=0.1000、起点 k0=b0=0",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.1000\",\"k\":\"0.000\",\"b\":\"0.000\",\"iter\":\"0\",\"stepTag\":\"第 1 步 · 高亮 数据空间\",\"dim\":\"n=40 · 干净线性\",\"dataHighlight\":\"true\",\"paramHighlight\":\"false\"}"
+    },
+    {
+      "name": "点 step-2 自动套用 dataset=noisy、α=0.1000、起点 k0=b0=0",
+      "ok": true,
+      "detail": "{\"dataset\":\"noisy\",\"alpha\":\"0.1000\",\"k\":\"0.000\",\"b\":\"0.000\",\"iter\":\"0\",\"stepTag\":\"第 2 步 · 高亮 数据空间\",\"dim\":\"n=40 · 带噪声\",\"dataHighlight\":\"true\",\"paramHighlight\":\"false\"}"
+    },
+    {
+      "name": "点 step-3 自动套用 dataset=clean、α=0.1000、起点 k0=b0=0",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.1000\",\"k\":\"0.000\",\"b\":\"0.000\",\"iter\":\"0\",\"stepTag\":\"第 3 步 · 高亮 参数空间\",\"dim\":\"n=40 · 干净线性\",\"dataHighlight\":\"false\",\"paramHighlight\":\"true\"}"
+    },
+    {
+      "name": "点 step-4 自动套用 dataset=clean、α=0.1000、起点 k0=b0=0",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.1000\",\"k\":\"0.000\",\"b\":\"0.000\",\"iter\":\"0\",\"stepTag\":\"第 4 步 · 高亮 参数空间\",\"dim\":\"n=40 · 干净线性\",\"dataHighlight\":\"false\",\"paramHighlight\":\"true\"}"
+    },
+    {
+      "name": "点 step-5 自动套用 dataset=clean、α=0.2300、起点 k0=b0=0",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.2300\",\"k\":\"0.000\",\"b\":\"0.000\",\"iter\":\"0\",\"stepTag\":\"第 5 步 · 高亮 参数空间\",\"dim\":\"n=40 · 干净线性\",\"dataHighlight\":\"false\",\"paramHighlight\":\"true\"}"
+    },
+    {
+      "name": "step-2 数据卡显示「带噪声」",
+      "ok": true,
+      "detail": "n=40 · 带噪声"
+    },
+    {
+      "name": "step-1/2 高亮数据空间，step-3/4/5 高亮参数空间",
+      "ok": true,
+      "detail": "{\"step-1\":[\"true\",\"false\"],\"step-2\":[\"true\",\"false\"],\"step-3\":[\"false\",\"true\"],\"step-4\":[\"false\",\"true\"],\"step-5\":[\"false\",\"true\"]}"
+    },
+    {
+      "name": "step-4 自动播放（1.4s 后迭代 > 0 且状态「下降中」）",
+      "ok": true,
+      "detail": "{\"iter\":\"8\",\"pill\":\"下降中\",\"k\":\"1.500\"}"
+    },
+    {
+      "name": "读数可复算（step-4 播放 8 步后）：J = 1/(2n)Σe²、MSE = 2J、SSE = 2nJ、梯度与 −α∇J",
+      "ok": true,
+      "detail": "{\"k\":1.5,\"b\":0.285,\"J\":0.023116800624999975,\"dk\":0.0000025639999998883224,\"db\":-0.21501999999999982,\"n\":40,\"shownJ\":\"0.02316\",\"shownSse\":\"1.853\",\"shownMse\":\"0.04633\",\"shownDk\":\"-7.31e-7\",\"shownDb\":\"-0.215\",\"shownStep\":\"(+0.000, +0.022)\",\"alpha\":0.1}"
+    },
+    {
+      "name": "键盘 5 → 切到 step-5 并套用 clean/0.23",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.2300\",\"stepTag\":\"第 5 步 · 高亮 参数空间\",\"pill\":\"下降中\",\"iter\":\"1\",\"k\":\"3.022\",\"b\":\"0.115\",\"residual\":true,\"trail\":true,\"activeStep\":\"step-5\"}"
+    },
+    {
+      "name": "键盘空格 → 暂停（step-5 自动播放后）",
+      "ok": true,
+      "detail": "{\"pill\":\"⏸ 已暂停\",\"iter\":\"4\"}"
+    },
+    {
+      "name": "键盘 1 → 回到 step-1（clean/0.10，k=b=0）",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.1000\",\"stepTag\":\"第 1 步 · 高亮 数据空间\",\"pill\":\"⏸ 已暂停\",\"iter\":\"0\",\"k\":\"0.000\",\"b\":\"0.000\",\"residual\":true,\"trail\":true,\"activeStep\":\"step-1\"}"
+    },
+    {
+      "name": "键盘 E → 关闭残差平方块",
+      "ok": true,
+      "detail": "{\"residual\":false}"
+    },
+    {
+      "name": "键盘 T → 关闭下降轨迹",
+      "ok": true,
+      "detail": "{\"trail\":false}"
+    },
+    {
+      "name": "键盘空格 → 开始下降",
+      "ok": true,
+      "detail": "{\"pill\":\"下降中\",\"iter\":\"3\"}"
+    },
+    {
+      "name": "键盘 R → 重置到起点（迭代 0、k=b=0）",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.1000\",\"stepTag\":\"第 1 步 · 高亮 数据空间\",\"pill\":\"⏸ 已暂停\",\"iter\":\"0\",\"k\":\"0.000\",\"b\":\"0.000\",\"residual\":true,\"trail\":true,\"activeStep\":\"step-1\"}"
+    },
+    {
+      "name": "α=0.002「太小」：200 步未收敛，J≈0.0645（远大于「刚好」）",
+      "ok": true,
+      "detail": "{\"alpha\":\"0.002000\",\"iter\":\"200\",\"k\":\"1.456\",\"b\":\"0.165\",\"J\":\"0.06450\",\"pill\":\"⏸ 已暂停\",\"hint\":\"已到本次上限（200 步）仍未收敛，可以继续播放或调大 α。\",\"toastVisible\":false,\"toast\":\"\"}"
+    },
+    {
+      "name": "α=0.10「刚好」：第 169 步收敛，J≈4.25e-10",
+      "ok": true,
+      "detail": "{\"alpha\":\"0.1000\",\"iter\":\"169\",\"k\":\"1.500\",\"b\":\"0.500\",\"J\":\"4.25e-10\",\"pill\":\"✓ 已收敛\",\"hint\":\"已收敛：梯度接近 0，损失几乎不再下降。\",\"toastVisible\":false,\"toast\":\"\"}"
+    },
+    {
+      "name": "α=0.23「太大」：200 步震荡，loss 回升到数千但未发散",
+      "ok": true,
+      "detail": "{\"alpha\":\"0.2300\",\"iter\":\"200\",\"k\":\"-27.723\",\"b\":\"0.500\",\"J\":\"3741\",\"pill\":\"⏸ 已暂停\",\"hint\":\"已到本次上限（200 步）仍未收敛，可以继续播放或调大 α。\",\"toastVisible\":false,\"toast\":\"\"}"
+    },
+    {
+      "name": "α=0.30「过大」：几十步内发散，状态「已发散」且 toast 提示",
+      "ok": true,
+      "detail": "{\"alpha\":\"0.3000\",\"iter\":\"26\",\"k\":\"-479220.935\",\"b\":\"0.500\",\"J\":\"1.006e+12\",\"pill\":\"! 已发散\",\"hint\":\"\",\"toastVisible\":true,\"toast\":\"已发散：损失变成 NaN 或超过 1e12，迭代已停止。把 α 调小，再点「重置」。\"}"
+    },
+    {
+      "name": "进阶卡由按钮打开（模态可见、遮罩显示、背景 inert、aria-expanded=true）",
+      "ok": true,
+      "detail": "{\"expanded\":\"true\",\"panelHidden\":false,\"bodyHidden\":false,\"backdropHidden\":false,\"panelState\":\"expanded\",\"bodyClass\":true,\"bgInert\":true}"
+    },
+    {
+      "name": "从 −2 出发停在深谷 x=−1.484，状态「全局最优」",
+      "ok": true,
+      "detail": "{\"clicks\":15,\"x\":\"-1.484\",\"fx\":\"-1.435\",\"dfx\":\"-9.19e-5\",\"steps\":\"15\",\"status\":\"全局最优\",\"summary\":\"停在深谷 x=-1.484\"}"
+    },
+    {
+      "name": "从 0.4 出发停在浅谷 x=1.332，状态「局部最优」",
+      "ok": true,
+      "detail": "{\"clicks\":34,\"x\":\"1.332\",\"fx\":\"-0.588\",\"dfx\":\"-9.54e-5\",\"steps\":\"34\",\"status\":\"局部最优\",\"summary\":\"停在浅谷 x=1.332\"}"
+    },
+    {
+      "name": "两个谷底 f 值不同（深 −1.435 vs 浅 −0.588，差 > 0.5）",
+      "ok": true,
+      "detail": "{\"deep\":\"-1.435\",\"shallow\":\"-0.588\"}"
+    },
+    {
+      "name": "进阶模态可关闭（面板/遮罩隐藏，背景与 body 解锁）",
+      "ok": true,
+      "detail": "{\"expanded\":\"false\",\"panelHidden\":true,\"bodyHidden\":true,\"backdropHidden\":true,\"state\":\"collapsed\",\"bodyClass\":false,\"bgInert\":false}"
+    },
+    {
+      "name": "疑点复现：先点 step-5、再点 α=0.30、再手动换带噪声 → 出现「第 5 步 + noisy + 0.30」（说明截图是手动改的，不是切步骤丢预设）",
+      "ok": true,
+      "detail": "{\"step\":\"step-5\",\"dataset\":\"noisy\",\"alpha\":\"0.3000\",\"dataDim\":\"n=40 · 带噪声\",\"stepTag\":\"第 5 步 · 高亮 参数空间\"}"
+    },
+    {
+      "name": "再点一次 step-5 → 立刻还原 clean / 0.23（切步骤确实会套用预设）",
+      "ok": true,
+      "detail": "{\"dataset\":\"clean\",\"alpha\":\"0.2300\",\"step\":\"step-5\"}"
+    },
+    {
+      "name": "1280px 无横向滚动（scrollWidth ≤ innerWidth）",
+      "ok": true,
+      "detail": "{\"innerW\":1280,\"scrollW\":1280}"
+    },
+    {
+      "name": "1280×800 单屏不滚动（二维）",
+      "ok": true,
+      "detail": "{\"innerH\":800,\"scrollH\":800}"
+    },
+    {
+      "name": "1280×800 双图 1:1 并排、顶对齐、等高",
+      "ok": true,
+      "detail": "{\"data\":[614,414.03125,188.96875],\"param\":[614,414.03125,188.96875]}"
+    },
+    {
+      "name": "1280×800 读数带在双图下方、控制条在读数带下方",
+      "ok": true,
+      "detail": "{\"readoutsTop\":615,\"chartsBottom\":603,\"controlsTop\":685}"
+    },
+    {
+      "name": "1280×800 读数带 12 项齐全且可见",
+      "ok": true,
+      "detail": "{\"count\":12,\"height\":58}"
+    },
+    {
+      "name": "1280×800 双图画布按逻辑比例 contain、无拉伸",
+      "ok": true,
+      "detail": "{\"data\":[588,329],\"param\":[407,342]}"
+    },
+    {
+      "name": "1280×800 缩略图不显示 L(k) 截面",
+      "ok": true,
+      "detail": "{\"sliceVisible\":false}"
+    },
+    {
+      "name": "1440px 无横向滚动（scrollWidth ≤ innerWidth）",
+      "ok": true,
+      "detail": "{\"innerW\":1440,\"scrollW\":1440}"
+    },
+    {
+      "name": "1440×900 单屏不滚动（二维）",
+      "ok": true,
+      "detail": "{\"innerH\":900,\"scrollH\":900}"
+    },
+    {
+      "name": "1440×900 双图 1:1 并排、顶对齐、等高",
+      "ok": true,
+      "detail": "{\"data\":[694,514.03125,188.96875],\"param\":[694,514.03125,188.96875]}"
+    },
+    {
+      "name": "1440×900 读数带在双图下方、控制条在读数带下方",
+      "ok": true,
+      "detail": "{\"readoutsTop\":715,\"chartsBottom\":703,\"controlsTop\":785}"
+    },
+    {
+      "name": "1440×900 读数带 12 项齐全且可见",
+      "ok": true,
+      "detail": "{\"count\":12,\"height\":58}"
+    },
+    {
+      "name": "1440×900 双图画布按逻辑比例 contain、无拉伸",
+      "ok": true,
+      "detail": "{\"data\":[668,373],\"param\":[527,442]}"
+    },
+    {
+      "name": "1440×900 缩略图不显示 L(k) 截面",
+      "ok": true,
+      "detail": "{\"sliceVisible\":false}"
+    },
+    {
+      "name": "1920px 无横向滚动（scrollWidth ≤ innerWidth）",
+      "ok": true,
+      "detail": "{\"innerW\":1920,\"scrollW\":1920}"
+    },
+    {
+      "name": "1920×1080 单屏不滚动（二维）",
+      "ok": true,
+      "detail": "{\"innerH\":1080,\"scrollH\":1080}"
+    },
+    {
+      "name": "1920×1080 双图 1:1 并排、顶对齐、等高",
+      "ok": true,
+      "detail": "{\"data\":[724,694.03125,188.96875],\"param\":[724,694.03125,188.96875]}"
+    },
+    {
+      "name": "1920×1080 读数带在双图下方、控制条在读数带下方",
+      "ok": true,
+      "detail": "{\"readoutsTop\":895,\"chartsBottom\":883,\"controlsTop\":965}"
+    },
+    {
+      "name": "1920×1080 读数带 12 项齐全且可见",
+      "ok": true,
+      "detail": "{\"count\":12,\"height\":58}"
+    },
+    {
+      "name": "1920×1080 双图画布按逻辑比例 contain、无拉伸",
+      "ok": true,
+      "detail": "{\"data\":[698,390],\"param\":[698,586]}"
+    },
+    {
+      "name": "1920×1080 缩略图不显示 L(k) 截面",
+      "ok": true,
+      "detail": "{\"sliceVisible\":false}"
+    },
+    {
+      "name": "1024px 无横向滚动（scrollWidth ≤ innerWidth）",
+      "ok": true,
+      "detail": "{\"innerW\":1024,\"scrollW\":1024}"
+    },
+    {
+      "name": "1024×768 单屏不滚动（二维）",
+      "ok": true,
+      "detail": "{\"innerH\":768,\"scrollH\":768}"
+    },
+    {
+      "name": "1024×768 双图 1:1 并排、顶对齐、等高",
+      "ok": true,
+      "detail": "{\"data\":[486,406.296875,165.703125],\"param\":[486,406.296875,165.703125]}"
+    },
+    {
+      "name": "1024×768 读数带在双图下方、控制条在读数带下方",
+      "ok": true,
+      "detail": "{\"readoutsTop\":584,\"chartsBottom\":572,\"controlsTop\":654}"
+    },
+    {
+      "name": "1024×768 读数带 12 项齐全且可见",
+      "ok": true,
+      "detail": "{\"count\":12,\"height\":58}"
+    },
+    {
+      "name": "1024×768 双图画布按逻辑比例 contain、无拉伸",
+      "ok": true,
+      "detail": "{\"data\":[460,257],\"param\":[398,334]}"
+    },
+    {
+      "name": "1024×768 缩略图不显示 L(k) 截面",
+      "ok": true,
+      "detail": "{\"sliceVisible\":false}"
+    },
+    {
+      "name": "900px 无横向滚动（scrollWidth ≤ innerWidth）",
+      "ok": true,
+      "detail": "{\"innerW\":900,\"scrollW\":900}"
+    },
+    {
+      "name": "900px 窄屏例外：允许纵向滚动但不横向溢出",
+      "ok": true,
+      "detail": "{\"scrollW\":900,\"innerW\":900}"
+    },
+    {
+      "name": "640px 无横向滚动（scrollWidth ≤ innerWidth）",
+      "ok": true,
+      "detail": "{\"innerW\":640,\"scrollW\":640}"
+    },
+    {
+      "name": "640px 窄屏例外：允许纵向滚动但不横向溢出",
+      "ok": true,
+      "detail": "{\"scrollW\":640,\"innerW\":640}"
+    },
+    {
+      "name": "1280×800 双图卡内画布高度 ≥ 300px",
+      "ok": true,
+      "detail": "{\"data\":329,\"param\":342}"
+    },
+    {
+      "name": "dpr=2 时画布 backing store = CSS 尺寸 ×2",
+      "ok": true,
+      "detail": "{\"backing\":[1176,658],\"css\":[588,329],\"dpr\":2}"
+    },
+    {
+      "name": "放大按钮 → 数据空间放大层：卡片全屏、遮罩显示、dialog 语义、背景 inert",
+      "ok": true,
+      "detail": "{\"zoomed\":true,\"focused\":\"zoom-data-close\",\"inert\":[true,true,true,true],\"card\":[1232,752]}"
+    },
+    {
+      "name": "放大层只保留大图 / L(k) 截面 / 播放条 / 关闭（标题与图例隐藏）",
+      "ok": true,
+      "detail": "{\"bar\":true,\"head\":false,\"legend\":false,\"slice\":true,\"canvases\":2}"
+    },
+    {
+      "name": "放大层主图与 L(k) 截面都完成绘制（非空白）",
+      "ok": true,
+      "detail": "{\"main\":0.9997580991567382,\"slice\":0.9994698728755156}"
+    },
+    {
+      "name": "打开放大层不重置 (k, b, α, 数据集, 迭代)",
+      "ok": true,
+      "detail": "{\"beforeZoom\":{\"k\":\"0.000\",\"b\":\"0.000\",\"alpha\":\"0.1000\",\"iter\":\"0\",\"dataset\":\"clean\"},\"afterOpen\":{\"k\":\"0.000\",\"b\":\"0.000\",\"alpha\":\"0.1000\",\"iter\":\"0\",\"dataset\":\"clean\"}}"
+    },
+    {
+      "name": "放大层「单步」按钮生效，读数带与放大层数值同步",
+      "ok": true,
+      "detail": "{\"iter\":\"1\",\"dj\":\"-9.7281\",\"zoomReadout\":\"k=1.314 · b=0.050 · J=0.2526\",\"k\":\"1.314\",\"zoomed\":true}"
+    },
+    {
+      "name": "关闭放大层：恢复单屏布局、解除遮罩与 inert、焦点归还",
+      "ok": true,
+      "detail": "{\"zoomed\":false,\"backdropHidden\":true,\"bodyClass\":false,\"sliceVisible\":false,\"focused\":\"zoom-data\",\"scrollH\":800,\"innerH\":800}"
+    },
+    {
+      "name": "关闭放大层不重置状态（迭代保留）",
+      "ok": true,
+      "detail": "{\"zoomStep\":{\"iter\":\"1\",\"dj\":\"-9.7281\",\"zoomReadout\":\"k=1.314 · b=0.050 · J=0.2526\",\"k\":\"1.314\",\"zoomed\":true},\"afterClose\":{\"k\":\"1.314\",\"b\":\"0.050\",\"alpha\":\"0.1000\",\"iter\":\"1\",\"dataset\":\"clean\"}}"
+    },
+    {
+      "name": "双击参数图只打开参数放大层（单画布、无 L(k)、有播放条）",
+      "ok": true,
+      "detail": "{\"paramZoomed\":true,\"dataZoomed\":false,\"visibleCanvases\":1,\"sliceVisible\":false,\"barVisible\":true}"
+    },
+    {
+      "name": "Esc 关闭放大层并归还焦点",
+      "ok": true,
+      "detail": "{\"zoomed\":false,\"focused\":\"param-canvas\",\"bodyClass\":false}"
+    },
+    {
+      "name": "播放中打开放大层：不暂停、不重置，迭代继续",
+      "ok": true,
+      "detail": "{\"playA\":\"4\",\"playB\":{\"iter\":\"10\",\"pill\":\"下降中\",\"zoomed\":true}}"
+    },
+    {
+      "name": "关闭放大层后仍保持同一轮迭代（未重置）",
+      "ok": true,
+      "detail": "{\"playB\":{\"iter\":\"10\",\"pill\":\"下降中\",\"zoomed\":true},\"playC\":{\"iter\":\"12\",\"pill\":\"下降中\"}}"
+    },
+    {
+      "name": "缩略图拖拽仍可用，拖后紧接双击不会误触发放大",
+      "ok": true,
+      "detail": "{\"dragBefore\":{\"k\":\"0.000\",\"b\":\"0.000\",\"alpha\":\"0.1000\",\"iter\":\"0\",\"dataset\":\"clean\"},\"dragGuard\":{\"zoomed\":false,\"bodyClass\":false,\"k\":\"0.602\"}}"
+    },
+    {
+      "name": "二维：两图并排、读数带与控制条位于其下",
+      "ok": true,
+      "detail": "{\"sideBySide\":true,\"below\":true}"
+    },
+    {
+      "name": "主页面内切换三维视图，三维控件位于图右侧",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "独立页默认单粒子、从 (0,0) 出发、尚未迭代",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "网格为白色、粒子为黄色",
+      "ok": true,
+      "detail": "{\"white\":24029,\"yellow\":290}"
+    },
+    {
+      "name": "网格呈扁圆形且完整落在画布内",
+      "ok": true,
+      "detail": "{\"aspect\":2.73,\"minX\":271,\"maxX\":759,\"minY\":128,\"maxY\":307,\"w\":930,\"h\":540}"
+    },
+    {
+      "name": "多粒子模式有 120 颗粒子",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "120 颗粒子同步走一步：步长各不相同，越快越亮",
+      "ok": true,
+      "detail": "{\"round\":\"迭代 1\",\"distinct\":120,\"lightSpread\":0.633744829096607}"
+    },
+    {
+      "name": "三维视图可鼠标旋转与复位，视角不影响迭代",
+      "ok": true,
+      "detail": "{\"changed\":true,\"stableReset\":true,\"round\":[\"迭代 1\",\"迭代 1\"],\"origin\":{\"x\":490,\"y\":450.0625},\"camRotated\":{\"yaw\":1.9340000000000002,\"pitch\":1.066,\"cx\":455.6958763644992,\"cy\":278.1875025670406,\"scale\":194.84700460750327},\"camAfterReset\":{\"yaw\":1.12,\"pitch\":0.76,\"cx\":478.0848942292995,\"cy\":281.95378729627606,\"scale\":224.77940098409238}}"
+    },
+    {
+      "name": "三维空间坐标系画出 k / b / J 三条轴",
+      "ok": true,
+      "detail": "{\"k\":668,\"b\":850,\"J\":232}"
+    },
+    {
+      "name": "120 颗粒子连续播放时帧间隔稳定",
+      "ok": true,
+      "detail": "{\"averageMs\":16.7,\"worstMs\":16.8}"
+    },
+    {
+      "name": "η=0.002：步长很小、亮度很暗",
+      "ok": true,
+      "detail": "{\"speeds\":[0.0016047913678838288,0.0021454980496603115,0.0012478070408237915,0.002823070215244371,0.004749237358445933,0.004593423431022944,0.002412542271342923,0.0034174871815087194,0.006262360686610122,0.006528488098175459,0.0038444728993148234,0.0033854395140807,0.0070742359184242645,0.008166680917092328,0.005514447654268925,0.0032063959975837052,0.007329367877694618,0.0094868921242723,0.007299887584106412,0.003413877887127277,0.007102839368855765,0.010440111479954663,0.009077629515751083,0.0043568018649271616,0.006483605723066215,0.010981577586907433,0.010734211248125632,0.005905047787359278,0.005626020551517539,0.011082092576505685,0.012167797026580506,0.007782094842504093,0.004833431872279339,0.010735079176076008,0.013290087123536869,0.009775882759078817,0.004632879475839388,0.009964387343576192,0.014028767346639414,0.011729466425056817,0.005452631962483717,0.008838180333336535,0.014330314247844169,0.013515951857776511,0.007120277314104262,0.007500971590044921,0.014163154382826254,0.015028157152193513,0.00922440656107138,0.006249684214819885,0.013521625328192191,0.016176143828501324,0.011467580506663296,0.005637259789125667,0.01243215617143909,0.016887987654089623,0.013653703238428334,0.00623022156567672,0.010965551415491137,0.017111875161960603,0.015637791057552208,0.007929563805804845,0.00926592301861311,0.016818899105170804,0.01730369748766891,0.010217636018523966,0.0076215145151528755,0.016006716858171875,0.018556917029087586,0.012698483752551466,0.006587226684067658,0.014705239900827317,0.019323432281887272,0.015126513696590212,0.006856294393684946,0.012987735373803102,0.01955095825143691,0.01733268800016183,0.008489619966413325,0.010996569643992834,0.01921128677002974,0.019187981420969624,0.010907380129784766,0.009006952103005223,0.01830358094063498,0.02059034296607988,0.013603020584318793,0.007555244106366107,0.016859521691096394,0.021461166237731772,0.016269886195145033,0.0074230884648843675,0.014953187811974043,0.021745488957431336,0.01870893103855173,0.008888000452034453,0.012723599482765156,0.021413798049149717,0.020774839884245715,0.011373195719458242,0.010430696577561613,0.020464917822931576,0.022355609249233153,0.014254703781320408,0.0085794976685574,0.018930601411083145,0.023366056868457913,0.017151389278715172,0.007993554716913698,0.016884231629212803,0.023746757997402407,0.019827434695783484,0.009186734280756654,0.014460354720758102,0.02346523078182034,0.022117801010288363,0.01166816556084253,0.011903027138091661,0.02251839634316205,0.02389837289455986],\"lights\":[0.2608980157385406,0.26120058660219725,0.2606982529839995,0.26157974521487964,0.26265759772846564,0.2625704067316109,0.2613500203035222,0.26191237149991803,0.2635043174892008,0.26365323815815844,0.2621513059199278,0.2618944381346783,0.2639586299627666,0.2645699448177234,0.2630857972456705,0.2617942482290521,0.26410139775141167,0.2653087140222267,0.26408490104775983,0.2619103517961582,0.26397463599892684,0.2658421204206005,0.2650796971724334,0.2624379970647317,0.26362812269453006,0.26614511624651344,0.2660066939756458,0.26330437087088493,0.26314823166532714,0.26620136283683343,0.26680890578795013,0.26435473656404296,0.2627047116399898,0.26600717965432963,0.26743692148546977,0.26547042858745973,0.26259248570706833,0.2655759127563389,0.2678502751957215,0.26656362295135855,0.26305120616721456,0.26494570521641203,0.2680190160480275,0.2675633118002407,0.2639843939958817,0.2641974244609058,0.2679254760448579,0.2684095178438846,0.2651618312737203,0.26349722393710134,0.2675664865840957,0.26905191293871783,0.266417075754554,0.2631545209640256,0.26695683696296835,0.26945024942753143,0.2676403952830576,0.2634863329480332,0.2661361482557525,0.2695755333178579,0.2687506592861407,0.26443725785163247,0.2651850632233849,0.2694115885738381,0.2696828740419775,0.2657176266890151,0.2642648783655585,0.26895710429945546,0.27038415577526886,0.2671058696436225,0.26368610733707254,0.26822881848334684,0.2708130855256533,0.26846455660258206,0.263836673350079,0.2672677302527214,0.2709404054412955,0.26969909667191433,0.26475065637605016,0.2661535055633338,0.2707503306799642,0.2707372893771089,0.26610359652900417,0.2650401472158002,0.2702423929273849,0.27152202860479663,0.26761203407550616,0.26422779449828393,0.26943432032715603,0.27200932746437484,0.26910436967689505,0.2641538423021526,0.2683675661928648,0.27216842993851864,0.27046922039844007,0.2649735837628587,0.2671199240069922,0.2719828209790434,0.2716252701473054,0.26636425952804305,0.26583685199088747,0.27145184268853984,0.2725098435548964,0.26797670563291964,0.2648009505094089,0.2705932636150757,0.2730752739798065,0.2695976447894487,0.26447306614824306,0.2694481476157189,0.27328830827966266,0.27109511726448177,0.26514075046452207,0.2680917846294525,0.27313077012518366,0.27237676984475506,0.26652931996222723,0.26666074476732593,0.2726009366248773,0.2733731495659316]}"
+    },
+    {
+      "name": "η=0.23：陡方向的粒子来回震荡，缓方向的粒子仍在下降",
+      "ok": true,
+      "detail": "[\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"descending\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\",\"oscillating\"]"
+    },
+    {
+      "name": "η=0.30：陡方向的粒子发散并冻结",
+      "ok": true,
+      "detail": "{\"diverged\":99,\"total\":120}"
+    },
+    {
+      "name": "η=0.10：全部粒子下降",
+      "ok": true,
+      "detail": "[\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\",\"descending\"]"
+    },
+    {
+      "name": "换数据集后重建曲面并回到第 0 次迭代",
+      "ok": true,
+      "detail": "{\"dataset\":\"noisy\",\"round\":\"迭代 0\"}"
+    },
+    {
+      "name": "单粒子可 Shift + 拖动换起点",
+      "ok": true,
+      "detail": "{\"before\":[0,0],\"after\":[0.015,0.869]}"
+    },
+    {
+      "name": "390px 粒子页无横向滚动",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "可切回二维教学，保留二维实验进度",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "离线可开：所有请求都是本地 file://（除视频链接无外部依赖）",
+      "ok": true,
+      "detail": "{\"total\":18,\"remote\":[]}"
+    },
+    {
+      "name": "无资源加载失败",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "控制台无 error / 无未捕获异常",
+      "ok": true,
+      "detail": "[]"
+    },
+    {
+      "name": "本地请求数 ≥ 11（html + css + 10 个脚本）",
+      "ok": true,
+      "detail": "18"
+    }
+  ],
+  "requests": [
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/index.html",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/styles.css",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/particles.css",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/kernel.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/presets.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/format.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/canvas.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/nonconvex.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/dataView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/paramView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/sliceView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/nonconvexView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/projection.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/particleModel.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/particlePage.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/settingsContent.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/settings.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/app.js"
+  ],
+  "errors": []
+}

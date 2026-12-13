@@ -1,0 +1,210 @@
+{
+  "ok": true,
+  "checks": [
+    {
+      "name": "设置层初始隐藏",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "settings API 已挂载",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "三节内容已渲染",
+      "ok": true,
+      "detail": "sections=3"
+    },
+    {
+      "name": "点设置按钮打开",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "打开时焦点在对话框容器（不显示焦点环）",
+      "ok": true,
+      "detail": "focus=settings-shell"
+    },
+    {
+      "name": "打开时背景 inert + 锁滚动",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "打开时主演示暂停",
+      "ok": true,
+      "detail": "pill=⏸ 已暂停"
+    },
+    {
+      "name": "对话框语义正确",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "内容条目/公式/目录已渲染",
+      "ok": true,
+      "detail": "points=20 formulas=8 nav=3"
+    },
+    {
+      "name": "三节各有一张 SVG 示意图",
+      "ok": true,
+      "detail": "figures=3"
+    },
+    {
+      "name": "公式排版：Σ 上下限 + 真上下标",
+      "ok": true,
+      "detail": "sums=4 sub/sup=5"
+    },
+    {
+      "name": "关键词着色已生效",
+      "ok": true,
+      "detail": "keywords=42"
+    },
+    {
+      "name": "第三节每条都有「去看」按钮",
+      "ok": true,
+      "detail": "go=12 labPoints=12"
+    },
+    {
+      "name": "清晰度控件细节：两端标识 / 刻度 / 预设色块",
+      "ok": true,
+      "detail": "磨砂/通透 ticks=3 swatches=3"
+    },
+    {
+      "name": "底栏是快捷键提示",
+      "ok": true,
+      "detail": "Esc 关闭 123 跳到对应章节 [] 调清晰度"
+    },
+    {
+      "name": "细噪点已生成（data URL）",
+      "ok": true,
+      "detail": "url(\"data:image/png;ba"
+    },
+    {
+      "name": "打开时读屏播报",
+      "ok": true,
+      "detail": "已打开「设置与原理」"
+    },
+    {
+      "name": "清晰度 0：blur=24px / tint=0.9 / sat=1.15",
+      "ok": true,
+      "detail": "{\"value\":\"0\",\"output\":\"0%\",\"tier\":\"磨砂\",\"valuetext\":\"0%，磨砂玻璃\",\"blur\":\"24px\",\"tint\":\"0.9\",\"sat\":\"1.15\",\"scrim\":\"0.46\",\"band\":\"0.3\",\"dataset\":\"0\",\"pressed\":[\"glass-preset-frosted:false\",\"glass-preset-standard:false\",\"glass-preset-clear:false\"]}"
+    },
+    {
+      "name": "清晰度 0：输出同步、无预设被误选中",
+      "ok": true,
+      "detail": "0% 磨砂 / glass-preset-frosted:false,glass-preset-standard:false,glass-preset-clear:false"
+    },
+    {
+      "name": "清晰度 100：blur=0px / tint=0.62 / sat=1.5",
+      "ok": true,
+      "detail": "{\"value\":\"100\",\"output\":\"100%\",\"tier\":\"通透\",\"valuetext\":\"100%，通透玻璃\",\"blur\":\"0px\",\"tint\":\"0.62\",\"sat\":\"1.5\",\"scrim\":\"0.7\",\"band\":\"0.74\",\"dataset\":\"100\",\"pressed\":[\"glass-preset-frosted:false\",\"glass-preset-standard:false\",\"glass-preset-clear:true\"]}"
+    },
+    {
+      "name": "清晰度 100：仅「通透」高亮",
+      "ok": true,
+      "detail": "100% 通透 / glass-preset-frosted:false,glass-preset-standard:false,glass-preset-clear:true"
+    },
+    {
+      "name": "通透档底衬加深：scrim=0.7 / band=0.74",
+      "ok": true,
+      "detail": "100: 0.7/0.74 · 0: 0.46/0.3"
+    },
+    {
+      "name": "点「磨砂」预设 → 18% 且变量更新",
+      "ok": true,
+      "detail": "{\"value\":\"18\",\"blur\":\"19.7px\",\"pressed\":\"true\"}"
+    },
+    {
+      "name": "刷新后记住清晰度 18%",
+      "ok": true,
+      "detail": "{\"value\":\"18\",\"hidden\":true,\"blur\":\"19.7px\"}"
+    },
+    {
+      "name": "「恢复默认」回到 64% 并在默认档禁用",
+      "ok": true,
+      "detail": "{\"enabled\":true,\"value\":\"64\",\"disabledAfter\":true,\"tier\":\"标准\"}"
+    },
+    {
+      "name": "Esc 关闭：先淡出再隐藏，并还原焦点/背景",
+      "ok": true,
+      "detail": "{\"closing\":{\"closing\":true,\"hidden\":false},\"afterEsc\":{\"hidden\":true,\"closing\":false,\"expanded\":\"false\",\"focus\":\"open-settings\",\"inert\":false,\"locked\":false}}"
+    },
+    {
+      "name": "点遮罩关闭",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "目录跳转到第三节",
+      "ok": true,
+      "detail": "scrollTop=1938 current=-,-,true"
+    },
+    {
+      "name": "滚回顶部后目录回到第一节",
+      "ok": true,
+      "detail": "true,-,-"
+    },
+    {
+      "name": "面板内快捷键：2 跳到第二节、] 加 5、[ 减 5",
+      "ok": true,
+      "detail": "nav=-,true,- top=978 64→69→64"
+    },
+    {
+      "name": "390 宽：无横向滚动、玻璃层在视口内",
+      "ok": true,
+      "detail": "{\"overflowX\":0,\"shellWidth\":374,\"viewport\":390,\"shellRight\":382,\"visible\":true,\"bodyScroll\":0,\"bodyOverflow\":0,\"contentOverflow\":0,\"bodyRect\":{\"l\":9,\"r\":381,\"w\":372},\"contentRect\":{\"l\":25,\"r\":365,\"w\":340},\"sectionRect\":{\"l\":25,\"r\":365,\"w\":340}}"
+    },
+    {
+      "name": "390 宽：内容不横向溢出",
+      "ok": true,
+      "detail": "{\"bodyOverflow\":0,\"contentOverflow\":0,\"bodyScroll\":0,\"section\":{\"l\":25,\"r\":365,\"w\":340},\"body\":{\"l\":9,\"r\":381,\"w\":372}}"
+    },
+    {
+      "name": "900 宽：正文列限宽 720px（行宽可读）",
+      "ok": true,
+      "detail": "{\"maxWidth\":\"720px\",\"width\":720,\"lineCount\":3}"
+    },
+    {
+      "name": "#settings 直接打开",
+      "ok": true,
+      "detail": "{\"hidden\":false,\"expanded\":\"true\"}"
+    },
+    {
+      "name": "「去看」残差平方块：关闭设置层并高亮数据空间",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"view3d\":false,\"zoomed\":false,\"ncOpen\":false,\"pointed\":[\"data-panel\"],\"live\":\"已定位到：残差平方块\"}"
+    },
+    {
+      "name": "定位高亮约 1.2s 后自动消失",
+      "ok": true,
+      "detail": "is-pointed=0"
+    },
+    {
+      "name": "「去看」L(k) 截面：进入数据空间放大层并高亮截面",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"view3d\":false,\"zoomed\":true,\"ncOpen\":false,\"pointed\":[\"slice-panel\"],\"live\":\"已定位到：L(k) 截面\"}"
+    },
+    {
+      "name": "「去看」三维粒子：切到三维视图并高亮粒子画布",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"view3d\":true,\"zoomed\":false,\"ncOpen\":false,\"pointed\":[\"particle-canvas\"],\"live\":\"已定位到：三维粒子\"}"
+    },
+    {
+      "name": "「去看」非凸卡片：打开进阶模态并高亮",
+      "ok": true,
+      "detail": "{\"hidden\":true,\"view3d\":false,\"zoomed\":false,\"ncOpen\":true,\"pointed\":[\"nc-panel\"],\"live\":\"已定位到：非凸卡片\"}"
+    },
+    {
+      "name": "无外部网络请求",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "无控制台错误 / 未捕获异常",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}
