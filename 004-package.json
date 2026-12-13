@@ -1,0 +1,6 @@
+{
+  "name": "linreg-gd-lab-numerics",
+  "private": true,
+  "type": "module",
+  "description": "线性回归 + 梯度下降展示器的纯 ESM 数值内核（无第三方依赖，浏览器与 Node 通用）"
+}
