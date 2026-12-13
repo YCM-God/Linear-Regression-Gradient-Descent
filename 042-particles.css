@@ -1,0 +1,46 @@
+.particle-view {
+  --line: #343c48;
+  --muted: #b5bbc5;
+  --yellow: #ffe164;
+}
+.particle-view .stage { min-width: 0; border: 1px solid var(--line); border-radius: 12px; background: #101620; overflow: hidden; }
+.particle-view .stage-tools, .particle-view .stage-footer, .particle-view .measure-header {
+  display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px;
+  padding: 11px 14px;
+}
+.particle-view .stage-tools h2, .particle-view .measure h2, .particle-controls h2 { margin: 0; font-size: 15px; }
+.particle-view .stage-footer { border-top: 1px solid var(--line); color: var(--muted); font-size: 12px; }
+.particle-view #particle-canvas { display: block; width: 100%; height: clamp(320px, 60vh, 640px); cursor: grab; touch-action: none; }
+.particle-view #particle-canvas.is-dragging { cursor: grabbing; }
+#particle-axes, .round { font-variant-numeric: tabular-nums; }
+.particle-controls { display: grid; gap: 14px; min-width: 0; padding: 14px 16px 16px; }
+.particle-controls .modes, .particle-controls .control-row, .particle-controls .alpha-presets {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 7px;
+}
+.particle-controls .alpha-presets { flex-basis: 100%; margin-top: 3px; }
+.particle-controls .stage-actions, .particle-controls .particle-sliders { display: grid; align-items: start; gap: 6px; }
+.particle-controls .particle-sliders label:not(:first-child) { margin-top: 4px; }
+.particle-controls label { color: var(--muted); font-size: 12px; }
+.particle-controls output { font-variant-numeric: tabular-nums; color: var(--yellow); }
+.particle-controls button {
+  font: inherit; font-size: 12px; min-height: 36px; padding: 5px 10px; border: 1px solid var(--line);
+  border-radius: 7px; background: #1f2732; color: inherit; cursor: pointer;
+}
+.particle-controls button:hover:not(:disabled) { border-color: var(--muted); }
+.particle-controls button[aria-pressed="true"], .particle-controls #particle-play {
+  background: var(--yellow); color: #201807; border-color: var(--yellow);
+}
+.particle-controls button:disabled { opacity: .55; cursor: default; }
+.particle-view .measure { margin-top: 15px; padding: 0 14px 14px; border: 1px solid var(--line); border-radius: 12px; }
+.particle-view .measure-header { padding: 11px 0; }
+.particle-view .light-key { display: inline-flex; gap: 7px; align-items: center; color: var(--muted); font-size: 13px; }
+.particle-view .light-key i { width: 60px; height: 5px; border-radius: 6px; background: linear-gradient(to right, #6f5a1f, #fff19a); }
+.particle-view .summary, .particle-view .detail, .particle-view .formula { margin: 0; font-size: 13px; font-variant-numeric: tabular-nums; }
+.particle-view .detail, .particle-view .formula { color: var(--muted); }
+.particle-view #particle-readouts { display: grid; grid-template-columns: repeat(auto-fill, minmax(15px, 1fr)); gap: 3px; margin: 10px 0; }
+.particle-view #particle-readouts[data-mode="single"] { grid-template-columns: 24px; }
+.particle-view .particle-cell { aspect-ratio: 1; border-radius: 3px; background: hsl(48, 96%, calc(14% + 64% * var(--light, .26))); }
+.particle-view .particle-cell:hover { outline: 2px solid #fff; outline-offset: 1px; }
+@media (max-width: 959px) {
+  .particle-view #particle-canvas { height: clamp(285px, 54vh, 540px); }
+}
