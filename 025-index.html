@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="dark">
+<title>线性回归 · 梯度下降实验台</title>
+<meta name="description" content="线性回归 + 梯度下降的可交互展示器：数据空间与参数空间双视图、损失等高线、五步教学。对应 B 站视频 BV19f421Q7CL。">
+<link rel="stylesheet" href="src/styles.css">
+<link rel="stylesheet" href="src/particles.css">
+</head>
+<body class="view-2d">
+<a class="skip-link" href="#main">跳到主内容</a>
+
+<div class="app" id="app">
+
+  <!-- ================= 顶栏 ================= -->
+  <header class="topbar">
+    <div class="brand">
+      <div class="logo" aria-hidden="true">∇</div>
+      <div class="brand-text">
+        <p class="eyebrow">Linear regression · gradient descent</p>
+        <h1 id="page-h1">一条直线，怎么找到最好的那一条</h1>
+        <p class="subtitle" id="page-subtitle">从残差到梯度，亲手把 (k, b) 一步步挪到谷底。</p>
+      </div>
+    </div>
+    <div class="meta">
+      <a class="badge-link" href="https://www.bilibili.com/video/BV19f421Q7CL" target="_blank" rel="noreferrer">BV19f421Q7CL <span aria-hidden="true">↗</span></a>
+      <span class="badge">纯前端 · 无构建</span>
+      <nav class="view-switch" aria-label="演示视图">
+        <button id="show-teaching" type="button" class="chip is-on" aria-controls="teaching-view" aria-pressed="true">二维教学</button>
+        <button id="show-particles" type="button" class="chip" aria-controls="particle-view" aria-pressed="false">三维粒子实验</button>
+      </nav>
+      <span class="pill paused" id="topbar-status" role="status"><span class="dot" aria-hidden="true"></span><span class="pill-text">已暂停</span></span>
+      <button id="open-settings" class="settings-trigger" type="button"
+              aria-haspopup="dialog" aria-controls="settings-view" aria-expanded="false"
+              title="设置与原理">
+        <span class="settings-trigger-icon" aria-hidden="true">⚙</span>
+        <span>设置</span>
+      </button>
+    </div>
+  </header>
+
+  <main id="main">
+  <div id="teaching-view" class="teaching-view">
+  <!-- ================= 教学步骤 ================= -->
+  <section class="steps card" aria-labelledby="steps-title">
+    <div class="steps-head">
+      <h2 id="steps-title">教学步骤</h2>
+      <span class="note">点一步，套用该步的数据集 / α / 起点</span>
+    </div>
+    <div id="step-rail" class="step-rail" role="group" aria-label="五步教学">
+      <button class="step-chip" type="button" data-step="step-1" aria-current="false"><span class="step-num">1</span><span class="step-name">残差：一条线差在哪</span></button>
+      <button class="step-chip" type="button" data-step="step-2" aria-current="false"><span class="step-num">2</span><span class="step-name">为什么平方</span></button>
+      <button class="step-chip" type="button" data-step="step-3" aria-current="false"><span class="step-num">3</span><span class="step-name">把损失画成地形</span></button>
+      <button class="step-chip" type="button" data-step="step-4" aria-current="false"><span class="step-num">4</span><span class="step-name">梯度与一步下降</span></button>
+      <button class="step-chip" type="button" data-step="step-5" aria-current="false"><span class="step-num">5</span><span class="step-name">学习率与局部最优</span></button>
+    </div>
+    <div id="step-copy" class="step-copy" aria-live="polite">
+      <span class="step-tag" id="step-tag">第 1 步 · 高亮 数据空间</span>
+      <p id="step-text">先不急着找最好的线。随便给一组 (k, b)，每个点的残差就是真实值减预测值：e = y − ŷ。残差有大小也有正负。把它们平方后相加，就得到一个数，表示这条线有多差；数越小，线越贴合。</p>
+    </div>
+  </section>
+
+  <!-- ================= 双图演示区 ================= -->
+  <div id="zoom-backdrop" class="modal-backdrop" hidden></div>
+
+  <section id="chart-stage" class="chart-stage" aria-label="二维演示">
+
+    <!-- 数据空间 -->
+    <section id="data-panel" class="chart-card card" data-highlight="true" data-zoom="data" aria-labelledby="data-title">
+      <div class="card-head zoom-hide">
+        <div class="title-group">
+          <span class="zone-dot data" aria-hidden="true"></span>
+          <h2 id="data-title">数据空间</h2>
+          <span class="dim" id="data-dim">n=40 · 干净线性</span>
+        </div>
+        <div class="head-badges">
+          <span class="chip-badge" id="data-mode-badge">残差平方块 · 开</span>
+          <button id="zoom-data" class="zoom-trigger" type="button" aria-label="放大数据空间图" aria-haspopup="dialog" aria-expanded="false" title="双击图表或点此放大">⤢ 放大</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="canvas-box"><canvas id="data-canvas" tabindex="0" role="img" aria-describedby="data-desc" aria-label="数据空间：散点与拟合直线"></canvas></div>
+      </div>
+      <p id="data-desc" class="sr-only">每个散点的竖直短线是残差 e = y − ŷ；方块面积等于 e²。拖动直线改截距 b，拖动手柄或按住 Shift 拖线改斜率 k；方向键可微调。</p>
+      <div id="data-legend" class="legend zoom-hide">
+        <span><span class="sw data" aria-hidden="true"></span>拟合直线</span>
+        <span><span class="sw block" aria-hidden="true"></span>残差平方块（面积 = e²）</span>
+      </div>
+
+      <!-- 只在数据空间放大层出现 -->
+      <section id="slice-panel" class="slice zoom-only" aria-labelledby="slice-title">
+        <div class="slice-head">
+          <h3 id="slice-title">L(k) 截面</h3>
+          <span class="meta" id="slice-meta">固定 b = 0.050 · 只看 k</span>
+          <span class="slope" id="slice-slope">∂J/∂k = —</span>
+        </div>
+        <div class="canvas-box slice-box"><canvas id="slice-canvas" role="img" aria-label="L(k) 截面：固定 b 时损失随 k 变化的抛物线"></canvas></div>
+      </section>
+
+      <button id="zoom-data-close" class="zoom-close zoom-only" type="button" aria-label="关闭数据空间放大">✕</button>
+      <div class="zoom-bar zoom-only">
+        <button id="zoom-data-play" class="btn-primary" type="button" aria-pressed="false">▶ 播放</button>
+        <button id="zoom-data-step" class="icon-btn" type="button" aria-label="单步">单步</button>
+        <button id="zoom-data-reset" class="icon-btn" type="button" aria-label="重置">重置</button>
+        <span id="zoom-data-readout" class="zoom-readout">k=0.000 · b=0.000 · J=9.981</span>
+      </div>
+    </section>
+
+    <!-- 参数空间 -->
+    <section id="param-panel" class="chart-card card" data-highlight="false" data-zoom="param" aria-labelledby="param-title">
+      <div class="card-head zoom-hide">
+        <div class="title-group">
+          <span class="zone-dot param" aria-hidden="true"></span>
+          <h2 id="param-title">参数空间</h2>
+          <span class="dim" id="param-dim">k ∈ [0, 3] · b ∈ [−2, 3]</span>
+        </div>
+        <div class="head-badges">
+          <span class="chip-badge" id="param-mode-badge">轨迹 · 开</span>
+          <button id="zoom-param" class="zoom-trigger" type="button" aria-label="放大参数空间图" aria-haspopup="dialog" aria-expanded="false" title="双击图表或点此放大">⤢ 放大</button>
+        </div>
+      </div>
+      <div class="chart-wrap">
+        <div class="canvas-box"><canvas id="param-canvas" tabindex="0" role="img" aria-describedby="param-desc" aria-label="参数空间：损失等高线与下降轨迹"></canvas></div>
+      </div>
+      <p id="param-desc" class="sr-only">每一圈等高线表示相同的损失 J；越靠里损失越低，空心环是最低点。橙色箭头指向最陡上坡，绿色箭头是这一步下降的方向。拖动当前点可以换一个起点。</p>
+      <div id="param-legend" class="legend legend-param zoom-hide">
+        <span class="scale">J 低<span class="ramp" aria-hidden="true"></span>高</span>
+        <span class="lg"><span class="dot current" aria-hidden="true"></span>当前点</span>
+        <span class="lg"><span class="dot opt" aria-hidden="true"></span>最低点</span>
+        <span class="lg"><span class="dash grad" aria-hidden="true"></span>∇J 上坡</span>
+        <span class="lg"><span class="dash step" aria-hidden="true"></span>下一步预览</span>
+      </div>
+
+      <button id="zoom-param-close" class="zoom-close zoom-only" type="button" aria-label="关闭参数空间放大">✕</button>
+      <div class="zoom-bar zoom-only">
+        <button id="zoom-param-play" class="btn-primary" type="button" aria-pressed="false">▶ 播放</button>
+        <button id="zoom-param-step" class="icon-btn" type="button" aria-label="单步">单步</button>
+        <button id="zoom-param-reset" class="icon-btn" type="button" aria-label="重置">重置</button>
+        <span id="zoom-param-readout" class="zoom-readout">k=0.000 · b=0.000 · J=9.981</span>
+      </div>
+    </section>
+
+  </section>
+
+  <!-- ================= 读数带（两图下方） ================= -->
+  <section id="readouts" class="readouts readouts-main" aria-label="实时读数" aria-live="off">
+    <div class="readout"><span class="label">k（斜率）</span><span class="value" id="readout-k">0.000</span></div>
+    <div class="readout"><span class="label">b（截距）</span><span class="value" id="readout-b">0.000</span></div>
+    <div class="readout"><span class="label">J(k, b)</span><span class="value" id="readout-loss">9.981</span><span class="sub" id="readout-loss-sub">初始 9.981</span></div>
+    <div class="readout"><span class="label">MSE</span><span class="value" id="legend-mse">19.96</span><span class="sub">Σe² <b id="legend-sse">—</b></span></div>
+    <div class="readout"><span class="label">迭代</span><span class="value" id="readout-iter">0</span></div>
+    <div class="readout"><span class="label">∂J/∂k</span><span class="value small" id="readout-dk">—</span></div>
+    <div class="readout"><span class="label">∂J/∂b</span><span class="value small" id="readout-db">—</span></div>
+    <div class="readout wide"><span class="label">|∇J|</span><span class="value small" id="grad-norm">—</span><span class="sub mono" id="grad-vector">(—, —)</span></div>
+    <div class="readout wide"><span class="label">下一步 Δ(k, b)</span><span class="value small" id="grad-step">(—, —)</span></div>
+    <div class="readout"><span class="label">本步 ΔJ</span><span class="value small" id="readout-dj">—</span><span class="sub" id="readout-dj-note">尚未迭代</span></div>
+    <div class="readout"><span class="label">学习率 α</span><span class="value small" id="readout-alpha">0.1000</span></div>
+    <div class="readout status wide">
+      <span class="label">状态</span>
+      <span class="pill paused" id="status-pill" role="status"><span class="dot" aria-hidden="true"></span><span class="pill-text">已暂停</span></span>
+      <span class="hint" id="status-hint" hidden></span>
+    </div>
+  </section>
+
+  <!-- ================= 控制条（整页底部） ================= -->
+  <section id="controls" class="controls card" aria-label="控制台">
+    <div class="toolbar">
+      <div class="tool-group tool-play">
+        <button id="btn-play" class="btn-primary" type="button" aria-pressed="false">▶ 播放</button>
+        <button id="btn-step" class="icon-btn" type="button" aria-label="单步">单步</button>
+        <button id="btn-reset" class="icon-btn" type="button" aria-label="重置">重置</button>
+      </div>
+
+      <div class="tool-group">
+        <label class="tool-label" for="dataset-select">数据集</label>
+        <div class="select-wrap">
+          <select id="dataset-select" aria-describedby="dataset-note">
+            <option value="clean">干净线性</option>
+            <option value="noisy">带噪声</option>
+            <option value="outliers">含离群点</option>
+            <option value="heteroscedastic">异方差</option>
+          </select>
+          <span class="chev" aria-hidden="true">▾</span>
+        </div>
+        <span class="control-note sr-only" id="dataset-note">切换后回到本步起点 (k₀, b₀) 重新开始。</span>
+      </div>
+
+      <div class="tool-group tool-alpha">
+        <label class="tool-label" for="alpha-slider">学习率 α</label>
+        <input id="alpha-slider" type="range" min="0" max="1000" step="1" value="767" aria-valuetext="0.1000">
+        <output id="alpha-value" for="alpha-slider">0.1000</output>
+      </div>
+
+      <div class="tool-group tool-presets" role="group" aria-labelledby="alpha-preset-label">
+        <span id="alpha-preset-label" class="tool-label">α 场景</span>
+        <button id="alpha-preset-tiny" class="chip" type="button" aria-pressed="false">太小 <span class="a">0.002</span></button>
+        <button id="alpha-preset-good" class="chip" type="button" aria-pressed="false">刚好 <span class="a">0.10</span></button>
+        <button id="alpha-preset-oscillate" class="chip" type="button" aria-pressed="false">太大·震荡 <span class="a">0.23</span></button>
+        <button id="alpha-preset-explode" class="chip" type="button" aria-pressed="false">过大·发散 <span class="a">0.30</span></button>
+      </div>
+
+      <div class="tool-group tool-speed">
+        <label class="tool-label" for="speed-range">速度</label>
+        <input id="speed-range" type="range" min="1" max="20" step="1" value="6" aria-valuetext="6 步/秒">
+        <output id="speed-value" for="speed-range">6 步/秒</output>
+      </div>
+
+      <div class="tool-group tool-toggles">
+        <label class="switch"><input id="toggle-residual" type="checkbox" checked><span class="track" aria-hidden="true"></span>残差块</label>
+        <label class="switch"><input id="toggle-trail" type="checkbox" checked><span class="track" aria-hidden="true"></span>轨迹</label>
+      </div>
+
+      <div class="tool-group tool-extra">
+        <button id="open-nc" class="chip" type="button" aria-haspopup="dialog">进阶：有坑的曲面</button>
+        <button id="open-particles" class="chip" type="button">⛰ 三维曲面</button>
+      </div>
+    </div>
+    <p class="toolbar-hint">J(k,b) = 1/(2n)·Σe²，即 J = 1/(2n)·Σe² · MSE = 1/n·Σe² = 2J · 快捷键：空格播放 · S 单步 · R 重置 · 1–5 切步 · E/T 显示开关 · 双击图表放大</p>
+  </section>
+  </div>
+
+  <!-- ================= 进阶：有坑的曲面（模态层） ================= -->
+  <div id="nc-backdrop" class="modal-backdrop" hidden></div>
+  <section id="nc-panel" class="nc nc-modal" data-state="collapsed" hidden role="dialog" aria-modal="true" aria-labelledby="nc-title">
+    <div class="nc-head">
+      <div class="nc-glyph" aria-hidden="true">∿</div>
+      <div class="nc-title">
+        <h2 id="nc-title">进阶：有坑的曲面（局部最优）</h2>
+        <p>f(x) = x⁴/4 − x² + 0.3x · β = 0.1</p>
+      </div>
+      <span class="nc-badge">补充演示</span>
+      <span class="nc-state" id="nc-summary">默认收起</span>
+      <button id="nc-toggle" class="nc-toggle" type="button" aria-expanded="false" aria-controls="nc-body">关闭</button>
+    </div>
+    <div id="nc-body" class="nc-body" hidden>
+      <div class="nc-chart">
+        <canvas id="nc-canvas" role="img" aria-label="非凸函数 f(x)=x⁴/4−x²+0.3x：深谷在 −1.484，浅谷在 1.332，当前点与切线"></canvas>
+      </div>
+      <div class="nc-side">
+        <p class="nc-lead">同一个函数、同样的 β，只换初始值：从 −2 出发滚进深谷，从 0.4 出发停在浅谷。两个谷底梯度都约为 0。</p>
+        <div class="chips" role="group" aria-label="选择初始值">
+          <button id="nc-start-left" class="chip" type="button" aria-pressed="false">从 −2 出发</button>
+          <button id="nc-start-right" class="chip is-on" type="button" aria-pressed="true">从 0.4 出发</button>
+        </div>
+        <div class="btn-row">
+          <button id="nc-play" class="btn-primary" type="button" aria-pressed="false">▶ 播放</button>
+          <button id="nc-step" class="icon-btn" type="button" aria-label="单步">⏭</button>
+          <button id="nc-reset" class="icon-btn" type="button" aria-label="重置">↺</button>
+          <span class="pill paused" id="nc-status" role="status"><span class="dot" aria-hidden="true"></span><span class="pill-text">未开始</span></span>
+        </div>
+        <div class="nc-readouts">
+          <div class="nc-readout"><span class="label">x</span><span class="value" id="nc-x">0.400</span></div>
+          <div class="nc-readout"><span class="label">f(x)</span><span class="value" id="nc-fx">−0.0336</span></div>
+          <div class="nc-readout"><span class="label">f′(x)</span><span class="value" id="nc-dfx">−0.436</span></div>
+          <div class="nc-readout"><span class="label">步数</span><span class="value" id="nc-steps">0</span></div>
+        </div>
+        <p class="nc-note">梯度 ≈ 0 就停住——但它不一定是全局最低点。</p>
+      </div>
+    </div>
+    <p class="nc-foot">补充演示，不是线性回归本身。线性回归的平方损失是凸的，只有一个最低点；换成有坑的曲面，才可能停在局部最优。</p>
+  </section>
+
+  <section id="particle-view" class="particle-view" aria-label="三维粒子实验" hidden>
+    <div class="demo-layout">
+    <section class="stage" aria-label="三维损失曲面">
+      <div class="stage-tools">
+        <h2>三维损失曲面</h2>
+        <span id="round" class="round">迭代 0</span>
+      </div>
+      <canvas id="particle-canvas" role="img" tabindex="0" aria-label="白色扁圆网格与黄色粒子的三维损失曲面" aria-describedby="view-hint particle-axes"></canvas>
+      <div class="stage-footer">
+        <span id="view-hint">拖动旋转 · 方向键旋转 · 单粒子时 Shift + 拖动可换起点</span>
+        <span>网格边长 / 长径 = 1 / 75</span>
+        <span id="particle-axes">空间坐标：k 斜率 · b 截距 · J 损失高度</span>
+      </div>
+    </section>
+    <aside id="particle-controls" class="card particle-controls" aria-labelledby="particle-controls-title">
+      <h2 id="particle-controls-title">三维控制台</h2>
+      <div class="modes" role="group" aria-label="粒子数量">
+        <button id="mode-single" type="button" aria-pressed="true">单粒子</button>
+        <button id="mode-multi" type="button" aria-pressed="false">多粒子</button>
+      </div>
+      <div class="control-row">
+        <button id="particle-play" type="button">播放</button>
+        <button id="particle-step" type="button">单步</button>
+        <button id="particle-reset" type="button">重置粒子</button>
+        <div class="alpha-presets" role="group" aria-label="学习率预设">
+          <button type="button" data-alpha="0.002">太小</button>
+          <button type="button" data-alpha="0.1">刚好</button>
+          <button type="button" data-alpha="0.23">太大</button>
+          <button type="button" data-alpha="0.3">过大</button>
+        </div>
+      </div>
+        <div class="stage-actions">
+          <label for="particle-dataset">数据集</label>
+          <select id="particle-dataset">
+            <option value="clean">干净线性</option>
+            <option value="noisy">带噪声</option>
+            <option value="outliers">含离群点</option>
+            <option value="heteroscedastic">异方差</option>
+          </select>
+          <button id="view-reset" type="button">复位视角</button>
+        </div>
+      <div class="control-row particle-sliders">
+        <label for="particle-rate">学习率 η <output id="rate-value">0.100</output></label>
+        <input id="particle-rate" type="range" min="0" max="1000" step="1" value="767">
+        <label for="particle-speed">速度 <output id="particle-speed-value">6</output> 步/秒</label>
+        <input id="particle-speed" type="range" min="1" max="20" step="1" value="6">
+      </div>
+    </aside>
+    </div>
+    <section class="measure" aria-labelledby="measure-title">
+      <div class="measure-header">
+        <h2 id="measure-title">粒子读数</h2>
+        <span class="light-key">慢 <i aria-hidden="true"></i> 快</span>
+      </div>
+      <p id="particle-summary" class="summary"></p>
+      <div id="particle-readouts" class="readouts" role="img" aria-label="每格是一颗粒子，颜色越亮表示这一步走得越远"></div>
+      <p id="particle-detail" class="detail">把鼠标移到格子上，可以查看那一颗粒子的步长与损失。</p>
+      <p class="formula">每轮位移 Δ(k, b) = −η∇J，步长 = η·‖∇J‖。所有粒子共用同一学习率与同一亮度标尺。</p>
+    </section>
+  </section>
+  </main>
+
+</div>
+
+<div id="settings-view" class="settings-view" hidden>
+  <div class="settings-backdrop" data-settings-close aria-hidden="true"></div>
+  <section id="settings-shell" class="settings-shell" role="dialog" aria-modal="true"
+           aria-labelledby="settings-title" aria-describedby="settings-desc" tabindex="-1">
+    <header class="settings-head">
+      <div class="settings-head-text">
+        <p class="settings-eyebrow" id="settings-eyebrow">Settings · Principles</p>
+        <h2 id="settings-title">设置与原理</h2>
+        <p id="settings-desc" class="settings-lede">调整玻璃清晰度，并读一读这个实验台背后的线性回归与梯度下降。</p>
+      </div>
+      <button id="close-settings" class="settings-close" type="button" aria-label="关闭设置">
+        <span aria-hidden="true">✕</span>
+      </button>
+    </header>
+
+    <section class="settings-glass-control" aria-labelledby="glass-clarity-label">
+      <div class="settings-control-head">
+        <label id="glass-clarity-label" class="settings-control-label" for="glass-clarity">玻璃清晰度</label>
+        <output id="glass-clarity-value" class="settings-control-value" for="glass-clarity">
+          <span id="glass-clarity-pct">64%</span><span id="glass-clarity-tier" class="settings-control-tier">标准</span>
+        </output>
+      </div>
+      <div class="settings-slider-row">
+        <span class="settings-end" aria-hidden="true">磨砂</span>
+        <div class="settings-slider-wrap">
+          <input id="glass-clarity" type="range" min="0" max="100" step="1" value="64"
+                 aria-valuetext="64%，标准玻璃">
+          <div class="settings-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+        </div>
+        <span class="settings-end" aria-hidden="true">通透</span>
+      </div>
+      <div class="settings-presets" role="group" aria-label="清晰度预设">
+        <button type="button" class="settings-preset" id="glass-preset-frosted" data-clarity="18" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>磨砂</button>
+        <button type="button" class="settings-preset" id="glass-preset-standard" data-clarity="64" aria-pressed="true"><span class="settings-preset-swatch" aria-hidden="true"></span>标准</button>
+        <button type="button" class="settings-preset" id="glass-preset-clear" data-clarity="100" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>通透</button>
+        <button type="button" class="settings-reset" id="glass-clarity-reset" disabled>恢复默认</button>
+      </div>
+      <p class="settings-note">往左更磨砂：背景更模糊、底色更实；往右更通透：能看见背后的演示。内容区始终保有可读底衬。</p>
+    </section>
+
+    <div class="settings-body">
+      <nav id="settings-nav" class="settings-nav" aria-label="内容目录"></nav>
+      <div id="settings-content" class="settings-content"></div>
+    </div>
+
+    <footer class="settings-foot">
+      <span><kbd>Esc</kbd> 关闭</span>
+      <span><kbd>1</kbd><kbd>2</kbd><kbd>3</kbd> 跳到对应章节</span>
+      <span><kbd>[</kbd><kbd>]</kbd> 调清晰度</span>
+    </footer>
+  </section>
+</div>
+
+<div id="live-region" class="sr-only" aria-live="polite"></div>
+<div id="toast" role="alert"></div>
+
+<script src="src/ui/kernel.js"></script>
+<script src="src/ui/presets.js"></script>
+<script src="src/ui/format.js"></script>
+<script src="src/ui/canvas.js"></script>
+<script src="src/ui/nonconvex.js"></script>
+<script src="src/ui/dataView.js"></script>
+<script src="src/ui/paramView.js"></script>
+<script src="src/ui/sliceView.js"></script>
+<script src="src/ui/nonconvexView.js"></script>
+<script src="src/ui/projection.js"></script>
+<script src="src/ui/particleModel.js"></script>
+<script src="src/ui/particlePage.js"></script>
+<script src="src/ui/settingsContent.js"></script>
+<script src="src/ui/settings.js"></script>
+<script src="src/app.js"></script>
+</body>
+</html>
