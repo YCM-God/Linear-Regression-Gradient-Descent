@@ -31,6 +31,11 @@ window.LGUI.paramView = (function () {
     '#FEF3C7', '#FDE68A', '#FCD34D', '#FBBF24', '#FB923C', '#F97316',
     '#F43F5E', '#E11D48', '#D946EF', '#A855F7', '#818CF8', '#6366F1',
   ];
+  /** 白天的等值线同色系加深，避免浅色画布上「越靠里越淡」。 */
+  var COLORS_DAY = [
+    '#B45309', '#C2410C', '#EA580C', '#F97316', '#FB7185', '#F43F5E',
+    '#E11D48', '#DB2777', '#C026D3', '#9333EA', '#7C3AED', '#4F46E5',
+  ];
   var ALPHAS = [0.16, 0.155, 0.15, 0.145, 0.14, 0.135, 0.13, 0.125, 0.12, 0.115, 0.11, 0.105];
   var QUANTILES = [0.02, 0.03, 0.05, 0.08, 0.12, 0.17, 0.24, 0.32, 0.42, 0.54, 0.68, 0.82];
 
@@ -105,7 +110,9 @@ window.LGUI.paramView = (function () {
    * @param {{id: string, points: Array<{x:number,y:number}>, view: object}} dataset 数据集。
    */
   function buildSurface(dataset) {
-    var key = dataset.id + '|' + dataset.points.length + '|' + dataset.seed;
+    var palette = C.palette();
+    var colors = palette.theme === 'day' ? COLORS_DAY : COLORS;
+    var key = dataset.id + '|' + dataset.points.length + '|' + dataset.seed + '|' + palette.theme;
     if (cache.key === key) return cache;
 
     var grid = K.lossSurface(dataset.view.kRange, dataset.view.bRange, dataset.points, 81);
@@ -147,7 +154,8 @@ window.LGUI.paramView = (function () {
       key: key,
       grid: grid,
       levels: levels,
-      image: renderBands(grid, levels),
+      colors: colors,
+      image: renderBands(grid, levels, colors, palette.theme),
       paths: contours.paths,
       kStar: opt.k,
       bStar: opt.b,
@@ -160,7 +168,7 @@ window.LGUI.paramView = (function () {
    * 逐像素分层着色（每像素只算一次，结果缓存为一张离屏图）。
    * 等效于「自大到小依次填 J ≤ level 的凸区域」的 Canvas 叠色结果。
    */
-  function renderBands(grid, levels) {
+  function renderBands(grid, levels, colors, theme) {
     var w = PW;
     var h = PH;
     var off = document.createElement('canvas');
@@ -181,7 +189,8 @@ window.LGUI.paramView = (function () {
     var bMax = bs[nB - 1];
     var fk = (nK - 1) / (kMax - kMin);
     var fb = (nB - 1) / (bMax - bMin);
-    var rgb = COLORS.map(function (hex) { return C.hexToRgba(hex, 1).match(/[\d.]+/g).map(Number); });
+    var rgb = colors.map(function (hex) { return C.hexToRgba(hex, 1).match(/[\d.]+/g).map(Number); });
+    var isDay = theme === 'day';
 
     for (var py = 0; py < h; py += 1) {
       var bVal = bMax - ((py + 0.5) / h) * (bMax - bMin);
@@ -199,13 +208,13 @@ window.LGUI.paramView = (function () {
         var v1 = row1[ki0] + (row1[ki0 + 1] - row1[ki0]) * tk;
         var v = v0 + (v1 - v0) * tb;
 
-        var r = 14;
-        var g = 21;
-        var bl = 32;
+        var r = isDay ? 248 : 14;
+        var g = isDay ? 250 : 21;
+        var bl = isDay ? 252 : 32;
         for (var li = 11; li >= 0; li -= 1) {
           if (v <= levels[li]) {
             var c = rgb[li];
-            var a = ALPHAS[li];
+            var a = isDay ? Math.min(0.42, ALPHAS[li] * 1.65) : ALPHAS[li];
             r += (c[0] - r) * a;
             g += (c[1] - g) * a;
             bl += (c[2] - bl) * a;
@@ -297,9 +306,9 @@ window.LGUI.paramView = (function () {
   }
 
   /** 坐标轴与刻度。 */
-  function drawAxes(ctx, view) {
+  function drawAxes(ctx, view, palette) {
     ctx.save();
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = palette.axis;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(PAD.x0 + 0.5, PAD.y0);
@@ -317,33 +326,33 @@ window.LGUI.paramView = (function () {
       var x = mapPoint(view, k, view.bRange[0]).x;
       ctx.moveTo(x, PAD.y1 + 0.5);
       ctx.lineTo(x, PAD.y1 + 4.5);
-      C.text(ctx, k.toFixed(1), x, PAD.y1 + 15, { size: 11, color: '#8B99A9', align: 'center', mono: true });
+      C.text(ctx, k.toFixed(1), x, PAD.y1 + 15, { size: 11, color: palette.text3, align: 'center', mono: true });
     }
     for (var b = Math.ceil(view.bRange[0] / bStep) * bStep; b <= view.bRange[1] + 1e-9; b += bStep) {
       var y = mapPoint(view, view.kRange[0], b).y;
       ctx.moveTo(PAD.x0 - 4.5, y);
       ctx.lineTo(PAD.x0 + 0.5, y);
-      C.text(ctx, b.toFixed(1), PAD.x0 - 8, y + 4, { size: 11, color: '#8B99A9', align: 'right', mono: true });
+      C.text(ctx, b.toFixed(1), PAD.x0 - 8, y + 4, { size: 11, color: palette.text3, align: 'right', mono: true });
     }
     ctx.stroke();
-    C.text(ctx, 'k', PAD.x1 + 8, PAD.y1 + 15, { size: 12, color: '#A9B7C6' });
-    C.text(ctx, 'b', PAD.x0 - 8, PAD.y0 - 5, { size: 12, color: '#A9B7C6', align: 'right' });
+    C.text(ctx, 'k', PAD.x1 + 8, PAD.y1 + 15, { size: 12, color: palette.text2 });
+    C.text(ctx, 'b', PAD.x0 - 8, PAD.y0 - 5, { size: 12, color: palette.text2, align: 'right' });
     ctx.restore();
   }
 
   /** 画当前点：白心 + 琥珀环（+ 播放中的呼吸环）。 */
-  function drawCurrentPoint(ctx, x, y, playing, now) {
+  function drawCurrentPoint(ctx, x, y, playing, now, palette) {
     if (playing) {
       var t = (now % 1600) / 1600;
       ctx.beginPath();
       ctx.arc(x, y, 9 + t * 6, 0, Math.PI * 2);
-      ctx.strokeStyle = C.hexToRgba('#FFB74D', 0.45 * (1 - t));
+      ctx.strokeStyle = C.hexToRgba(palette.param, 0.45 * (1 - t));
       ctx.lineWidth = 2;
       ctx.stroke();
     }
     var glow = ctx.createRadialGradient(x, y, 0, x, y, 12);
-    glow.addColorStop(0, 'rgba(255,183,77,.22)');
-    glow.addColorStop(1, 'rgba(255,183,77,0)');
+    glow.addColorStop(0, C.hexToRgba(palette.param, 0.22));
+    glow.addColorStop(1, C.hexToRgba(palette.param, 0));
     ctx.beginPath();
     ctx.arc(x, y, 12, 0, Math.PI * 2);
     ctx.fillStyle = glow;
@@ -351,17 +360,18 @@ window.LGUI.paramView = (function () {
 
     ctx.beginPath();
     ctx.arc(x, y, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = palette.strong;
     ctx.fill();
-    ctx.strokeStyle = '#FFB74D';
+    ctx.strokeStyle = palette.param;
     ctx.lineWidth = 2;
     ctx.stroke();
   }
 
   /** 箭头：先画深色描边，再画彩色，避免压在等高线上看不清。 */
-  function strokeArrow(ctx, p0, p1, color) {
-    ctx.strokeStyle = 'rgba(10,15,22,.85)';
-    ctx.fillStyle = 'rgba(10,15,22,.85)';
+  function strokeArrow(ctx, p0, p1, color, halo) {
+    var under = 'rgba(' + halo + ',.85)';
+    ctx.strokeStyle = under;
+    ctx.fillStyle = under;
     ctx.lineWidth = 5;
     C.arrow(ctx, p0.x, p0.y, p1.x, p1.y, 10, 8);
     ctx.strokeStyle = color;
@@ -396,9 +406,9 @@ window.LGUI.paramView = (function () {
    * 高亮最近这一步：空心圈是上一步，实心点是当前落点，颜色表示损失下降 / 回升。
    * 动画期间再画一个沿这段移动的小点。
    */
-  function drawLastStep(ctx, state, previous, current, now) {
+  function drawLastStep(ctx, state, previous, current, now, palette) {
     var direction = lossDirection(previous.loss, current.loss);
-    var color = direction === 'down' ? '#5EEAD4' : direction === 'up' ? '#FBBF24' : '#CBD5E1';
+    var color = direction === 'down' ? palette.down : direction === 'up' ? palette.warn : palette.neutral;
     var start = mapPoint(state.view, previous.k, previous.b);
     var end = mapPoint(state.view, current.k, current.b);
     var dx = end.x - start.x;
@@ -411,7 +421,7 @@ window.LGUI.paramView = (function () {
       ctx.moveTo(start.x, start.y);
       ctx.lineTo(end.x, end.y);
       ctx.lineWidth = 8;
-      ctx.strokeStyle = '#0A1019';
+      ctx.strokeStyle = palette.ringSoft;
       ctx.stroke();
       ctx.lineWidth = 4;
       ctx.strokeStyle = color;
@@ -420,20 +430,20 @@ window.LGUI.paramView = (function () {
       var ux = dx / length;
       var uy = dy / length;
       var tip = { x: start.x + dx * 0.65, y: start.y + dy * 0.65 };
-      strokeArrow(ctx, { x: tip.x - ux * 11, y: tip.y - uy * 11 }, tip, color);
+      strokeArrow(ctx, { x: tip.x - ux * 11, y: tip.y - uy * 11 }, tip, color, palette.haloRgb);
     }
 
     var ring = length < 16 ? 11 : 6;
     ctx.beginPath();
     ctx.arc(start.x, start.y, ring, 0, Math.PI * 2);
-    ctx.strokeStyle = '#0A1019';
+    ctx.strokeStyle = palette.ringSoft;
     ctx.lineWidth = 5;
     ctx.stroke();
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.stroke();
     C.text(ctx, '上一步', start.x - 13, start.y - 12, {
-      size: 12, color: color, align: 'right', stroke: '#0A1019',
+      size: 12, color: color, align: 'right', stroke: palette.ringSoft,
     });
 
     if (isStepAnimating(state, now)) {
@@ -442,7 +452,7 @@ window.LGUI.paramView = (function () {
       ctx.arc(start.x + dx * t, start.y + dy * t, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.fill();
-      ctx.strokeStyle = '#0A1019';
+      ctx.strokeStyle = palette.ringSoft;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
@@ -462,9 +472,10 @@ window.LGUI.paramView = (function () {
     var ctx = fit.ctx;
     var view = state.view;
     var surf = buildSurface(state.dataset);
+    var P = C.palette();
 
     ctx.save();
-    ctx.fillStyle = '#0E1520';
+    ctx.fillStyle = P.chartBg;
     C.roundRectPath(ctx, 0, 0, W, H, 10);
     ctx.fill();
     ctx.restore();
@@ -477,7 +488,7 @@ window.LGUI.paramView = (function () {
     ctx.clip();
 
     for (var pi = 0; pi < surf.paths.length; pi += 1) {
-      ctx.strokeStyle = C.hexToRgba(COLORS[pi % COLORS.length], 0.55);
+      ctx.strokeStyle = C.hexToRgba(surf.colors[pi % surf.colors.length], P.theme === 'day' ? 0.72 : 0.55);
       ctx.lineWidth = 1;
       ctx.stroke(surf.paths[pi]);
     }
@@ -486,8 +497,8 @@ window.LGUI.paramView = (function () {
     for (var i = 0; i < surf.labels.length; i += 1) {
       var lab = surf.labels[i];
       C.text(ctx, 'J=' + F.fmtLoss(lab.level), lab.x, lab.y, {
-        size: 9, mono: true, color: '#C7D2FE', align: 'center',
-        stroke: 'rgba(10,15,22,.8)', strokeWidth: 3,
+        size: 9, mono: true, color: P.contourLabel, align: 'center',
+        stroke: 'rgba(' + P.haloRgb + ',.8)', strokeWidth: 3,
       });
     }
 
@@ -495,7 +506,7 @@ window.LGUI.paramView = (function () {
     var opt = mapPoint(view, surf.kStar, surf.bStar);
     ctx.beginPath();
     ctx.arc(opt.x, opt.y, 5, 0, Math.PI * 2);
-    ctx.strokeStyle = '#22D3A6';
+    ctx.strokeStyle = P.optimum;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.setLineDash([2, 3]);
@@ -507,7 +518,7 @@ window.LGUI.paramView = (function () {
     ctx.stroke();
     ctx.setLineDash([]);
     C.text(ctx, '最低点 (' + F.fmtCoord(surf.kStar) + ', ' + F.fmtCoord(surf.bStar) + ')', opt.x, opt.y - 16, {
-      size: 11, mono: true, color: '#22D3A6', align: 'center', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+      size: 11, mono: true, color: P.optimum, align: 'center', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
     });
 
     // 轨迹
@@ -522,7 +533,7 @@ window.LGUI.paramView = (function () {
         var p1 = mapPoint(view, hist[startIdx + s].k, hist[startIdx + s].b);
         var p2 = mapPoint(view, hist[startIdx + s + 1].k, hist[startIdx + s + 1].b);
         var alpha = segs <= 1 ? 0.95 : 0.25 + 0.7 * (s / (segs - 1));
-        ctx.strokeStyle = C.hexToRgba('#38BDF8', alpha);
+        ctx.strokeStyle = C.hexToRgba(P.trail, alpha);
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
@@ -536,12 +547,12 @@ window.LGUI.paramView = (function () {
       var st = mapPoint(view, hist[0].k, hist[0].b);
       ctx.beginPath();
       ctx.arc(st.x, st.y, 4, 0, Math.PI * 2);
-      ctx.strokeStyle = '#38BDF8';
+      ctx.strokeStyle = P.trail;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       if (!atStart) {
         C.text(ctx, '起点 (' + F.fmtCoord(hist[0].k) + ', ' + F.fmtCoord(hist[0].b) + ')', st.x + 8, st.y + 14, {
-          size: 10, mono: true, color: '#8B99A9', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+          size: 10, mono: true, color: P.text3, stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
         });
       }
     }
@@ -552,7 +563,7 @@ window.LGUI.paramView = (function () {
     var gnorm = Math.hypot(g.dk, g.db);
 
     if (hist.length > 1) {
-      drawLastStep(ctx, state, hist[hist.length - 2], hist[hist.length - 1], now);
+      drawLastStep(ctx, state, hist[hist.length - 2], hist[hist.length - 1], now, P);
     } else if (gnorm >= 1e-6) {
       var kSpan = view.kRange[1] - view.kRange[0];
       var bSpan = view.bRange[1] - view.bRange[0];
@@ -567,38 +578,38 @@ window.LGUI.paramView = (function () {
       var pUp = { x: cur.x + ux * target, y: cur.y + uy * target };
 
       // 梯度（上坡）
-      strokeArrow(ctx, cur, pUp, '#F97316');
+      strokeArrow(ctx, cur, pUp, P.grad, P.haloRgb);
       C.text(ctx, '∇J 上坡', cur.x + ux * target * 0.55, cur.y + uy * target * 0.55 - 10, {
-        size: 11, color: '#F97316', align: 'center', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 11, color: P.grad, align: 'center', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
 
       // 一步（负梯度，按真实比例）
       var pStep = stretch(cur, { x: cur.x - state.alpha * g.dk * sx, y: cur.y + state.alpha * g.db * sy }, 26);
-      strokeArrow(ctx, cur, pStep, '#34D399');
+      strokeArrow(ctx, cur, pStep, P.stepArrow, P.haloRgb);
       C.text(ctx, '−α∇J', pStep.x + (pStep.x >= cur.x ? 8 : -8), pStep.y + (pStep.y >= cur.y ? 14 : -8), {
-        size: 11, color: '#34D399', align: pStep.x >= cur.x ? 'left' : 'right',
-        stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 11, color: P.stepArrow, align: pStep.x >= cur.x ? 'left' : 'right',
+        stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
     } else {
       C.text(ctx, '梯度 ≈ 0', cur.x + 12, cur.y - 10, {
-        size: 11, color: '#22D3A6', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 11, color: P.optimum, stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
     }
 
-    drawCurrentPoint(ctx, cur.x, cur.y, state.status === 'playing' && !state.reducedMotion, now);
+    drawCurrentPoint(ctx, cur.x, cur.y, state.status === 'playing' && !state.reducedMotion, now, P);
     if (hist.length > 1) {
-      C.text(ctx, '当前落点', cur.x + 13, cur.y - 12, { size: 12, color: '#FFFFFF', stroke: '#0A1019' });
+      C.text(ctx, '当前落点', cur.x + 13, cur.y - 12, { size: 12, color: P.strong, stroke: P.ringSoft });
     }
 
     // 超出视野提示
     if (state.k < view.kRange[0] || state.k > view.kRange[1] || state.b < view.bRange[0] || state.b > view.bRange[1]) {
       C.text(ctx, '当前点超出视野', PAD.x1 - 8, PAD.y0 + 14, {
-        size: 11, color: '#FBBF24', align: 'right', stroke: 'rgba(10,15,22,.9)', strokeWidth: 3,
+        size: 11, color: P.warn, align: 'right', stroke: 'rgba(' + P.haloRgb + ',.9)', strokeWidth: 3,
       });
     }
     ctx.restore();
 
-    drawAxes(ctx, view);
+    drawAxes(ctx, view, P);
   }
 
   return {

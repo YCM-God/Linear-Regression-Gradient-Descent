@@ -1,11 +1,20 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-page-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>线性回归 · 梯度下降实验台</title>
 <meta name="description" content="线性回归 + 梯度下降的可交互展示器：数据空间与参数空间双视图、损失等高线、五步教学。对应 B 站视频 BV19f421Q7CL。">
+<script>
+/* 在首帧样式生效前恢复主页面主题，避免白天的访客先看到一闪而过的黑夜。 */
+(function () {
+  try {
+    var saved = localStorage.getItem('lg.pageTheme.v1');
+    if (saved === 'day' || saved === 'night') document.documentElement.setAttribute('data-page-theme', saved);
+  } catch (err) { /* 隐私模式 / 存储被禁用：保持默认黑夜 */ }
+})();
+</script>
 <link rel="stylesheet" href="src/styles.css">
 <link rel="stylesheet" href="src/particles.css">
 </head>
@@ -31,6 +40,10 @@
         <button id="show-teaching" type="button" class="chip is-on" aria-controls="teaching-view" aria-pressed="true">二维教学</button>
         <button id="show-particles" type="button" class="chip" aria-controls="particle-view" aria-pressed="false">三维粒子实验</button>
       </nav>
+      <div id="page-theme-switch" class="theme-switch" role="group" aria-label="主页面主题">
+        <button type="button" class="theme-option" id="theme-day" data-page-theme="day" aria-pressed="false" title="切换到白天模式"><span class="theme-option-icon" aria-hidden="true">☀</span><span>白天</span></button>
+        <button type="button" class="theme-option" id="theme-night" data-page-theme="night" aria-pressed="true" title="切换到黑夜模式"><span class="theme-option-icon" aria-hidden="true">☾</span><span>黑夜</span></button>
+      </div>
       <span class="pill paused" id="topbar-status" role="status"><span class="dot" aria-hidden="true"></span><span class="pill-text">已暂停</span></span>
       <button id="open-settings" class="settings-trigger" type="button"
               aria-haspopup="dialog" aria-controls="settings-view" aria-expanded="false"
@@ -334,36 +347,70 @@
       <div class="settings-head-text">
         <p class="settings-eyebrow" id="settings-eyebrow">Settings · Principles</p>
         <h2 id="settings-title">设置与原理</h2>
-        <p id="settings-desc" class="settings-lede">调整玻璃清晰度，并读一读这个实验台背后的线性回归与梯度下降。</p>
+        <p id="settings-desc" class="settings-lede">调整玻璃清晰度与配色，并读一读这个实验台背后的线性回归与梯度下降。</p>
       </div>
       <button id="close-settings" class="settings-close" type="button" aria-label="关闭设置">
         <span aria-hidden="true">✕</span>
       </button>
     </header>
 
-    <section class="settings-glass-control" aria-labelledby="glass-clarity-label">
-      <div class="settings-control-head">
-        <label id="glass-clarity-label" class="settings-control-label" for="glass-clarity">玻璃清晰度</label>
-        <output id="glass-clarity-value" class="settings-control-value" for="glass-clarity">
-          <span id="glass-clarity-pct">64%</span><span id="glass-clarity-tier" class="settings-control-tier">标准</span>
-        </output>
-      </div>
-      <div class="settings-slider-row">
-        <span class="settings-end" aria-hidden="true">磨砂</span>
-        <div class="settings-slider-wrap">
-          <input id="glass-clarity" type="range" min="0" max="100" step="1" value="64"
-                 aria-valuetext="64%，标准玻璃">
-          <div class="settings-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+    <section id="glass-adjust" class="settings-glass-control" aria-labelledby="glass-adjust-title">
+      <button type="button" class="settings-glass-toggle" id="glass-adjust-toggle"
+              aria-expanded="false" aria-controls="glass-adjust-panel">
+        <span class="settings-glass-toggle-main">
+          <span class="settings-glass-toggle-icon" aria-hidden="true">◐</span>
+          <span class="settings-glass-toggle-copy">
+            <span id="glass-adjust-title" class="settings-control-label settings-glass-toggle-title">玻璃外观</span>
+            <span class="settings-glass-toggle-summary">
+              <span id="glass-adjust-clarity">清晰度 64% · 标准玻璃</span>
+              <span class="settings-glass-sep" aria-hidden="true">·</span>
+              <span id="glass-adjust-theme" class="settings-glass-summary-theme">配色 深海蓝</span>
+            </span>
+          </span>
+        </span>
+        <span class="settings-glass-toggle-action">
+          <span id="glass-adjust-action">展开调节</span>
+          <span class="settings-glass-toggle-chevron" aria-hidden="true">⌄</span>
+        </span>
+      </button>
+      <div id="glass-adjust-panel" class="settings-glass-panel" hidden>
+        <div class="settings-control-head">
+          <label id="glass-clarity-label" class="settings-control-label" for="glass-clarity">玻璃清晰度</label>
+          <output id="glass-clarity-value" class="settings-control-value" for="glass-clarity">
+            <span id="glass-clarity-pct">64%</span><span id="glass-clarity-tier" class="settings-control-tier">标准</span>
+          </output>
         </div>
-        <span class="settings-end" aria-hidden="true">通透</span>
+        <div class="settings-slider-row">
+          <span class="settings-end" aria-hidden="true">磨砂</span>
+          <div class="settings-slider-wrap">
+            <input id="glass-clarity" type="range" min="0" max="100" step="1" value="64"
+                   aria-valuetext="64%，标准玻璃">
+            <div class="settings-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <span class="settings-end" aria-hidden="true">通透</span>
+        </div>
+        <div class="settings-presets" role="group" aria-label="清晰度预设">
+          <button type="button" class="settings-preset" id="glass-preset-frosted" data-clarity="18" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>磨砂</button>
+          <button type="button" class="settings-preset" id="glass-preset-standard" data-clarity="64" aria-pressed="true"><span class="settings-preset-swatch" aria-hidden="true"></span>标准</button>
+          <button type="button" class="settings-preset" id="glass-preset-clear" data-clarity="100" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>通透</button>
+          <button type="button" class="settings-reset" id="glass-clarity-reset" disabled>恢复默认</button>
+        </div>
+        <p class="settings-note">往左更磨砂：背景更模糊、底色更实；往右更通透：能看见背后的演示。内容区始终保有可读底衬。</p>
+        <div class="settings-color-block">
+          <div class="settings-color-head">
+            <span id="glass-color-label" class="settings-control-label">玻璃配色</span>
+            <span class="settings-color-current"><span id="glass-theme-name">深海蓝</span></span>
+          </div>
+          <div id="glass-themes" class="settings-themes" role="group" aria-labelledby="glass-color-label">
+            <button type="button" class="settings-theme is-on" id="glass-theme-abyss" data-glass-theme="abyss" aria-pressed="true" title="青蓝 × 紫罗兰"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">深海蓝</span></button>
+            <button type="button" class="settings-theme" id="glass-theme-mint" data-glass-theme="mint" aria-pressed="false" title="薄荷 × 翡翠"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">薄荷绿</span></button>
+            <button type="button" class="settings-theme" id="glass-theme-violet" data-glass-theme="violet" aria-pressed="false" title="紫罗兰 × 洋红"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">暮光紫</span></button>
+            <button type="button" class="settings-theme" id="glass-theme-rose" data-glass-theme="rose" aria-pressed="false" title="玫瑰 × 蜜桃"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">玫瑰粉</span></button>
+            <button type="button" class="settings-theme" id="glass-theme-amber" data-glass-theme="amber" aria-pressed="false" title="琥珀 × 暖橙"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">琥珀金</span></button>
+          </div>
+          <p class="settings-note">换一种玻璃色：底色、光晕和控件强调色一起变化；模糊、透光、细噪点与高光描边始终保留。</p>
+        </div>
       </div>
-      <div class="settings-presets" role="group" aria-label="清晰度预设">
-        <button type="button" class="settings-preset" id="glass-preset-frosted" data-clarity="18" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>磨砂</button>
-        <button type="button" class="settings-preset" id="glass-preset-standard" data-clarity="64" aria-pressed="true"><span class="settings-preset-swatch" aria-hidden="true"></span>标准</button>
-        <button type="button" class="settings-preset" id="glass-preset-clear" data-clarity="100" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>通透</button>
-        <button type="button" class="settings-reset" id="glass-clarity-reset" disabled>恢复默认</button>
-      </div>
-      <p class="settings-note">往左更磨砂：背景更模糊、底色更实；往右更通透：能看见背后的演示。内容区始终保有可读底衬。</p>
     </section>
 
     <div class="settings-body">

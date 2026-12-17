@@ -91,7 +91,7 @@
   }
 
   /** 三个参照面与曲面共用同一组 (k, b, J) 坐标和相机。 */
-  function drawSpace() {
+  function drawSpace(P) {
     var k = field.view.kRange;
     var b = field.view.bRange;
     var z = field.zRange;
@@ -121,14 +121,14 @@
       segment([backK, b[0], heightAt], [backK, b[1], heightAt]);
     }
     meshCtx.lineWidth = 0.9;
-    meshCtx.strokeStyle = '#2A3B52';
+    meshCtx.strokeStyle = P.particleGrid;
     meshCtx.stroke();
 
     var origin = project(k[0], b[0], z[0]);
     var axes = [
-      { point: project(k[1], b[0], z[0]), name: 'k', color: '#83B9F8' },
-      { point: project(k[0], b[1], z[0]), name: 'b', color: '#71CEBA' },
-      { point: project(k[0], b[0], z[1]), name: 'J', color: '#C8AAF9' },
+      { point: project(k[1], b[0], z[0]), name: 'k', color: P.axisK },
+      { point: project(k[0], b[1], z[0]), name: 'b', color: P.axisB },
+      { point: project(k[0], b[0], z[1]), name: 'J', color: P.axisJ },
     ];
     axes.forEach(function (axis) {
       var end = axis.point;
@@ -139,7 +139,7 @@
         window.LG_CANVAS.arrow(meshCtx, origin.x, origin.y, end.x, end.y, 9, 6);
       }
       window.LG_CANVAS.text(meshCtx, axis.name, clamp(end.x + 8, 10, width - 13), clamp(end.y - 8, 14, height - 8), {
-        size: 14, weight: '700', color: axis.color, stroke: '#101620',
+        size: 14, weight: '700', color: axis.color, stroke: P.stageBg,
       });
     });
   }
@@ -166,10 +166,11 @@
   }
 
   function drawMesh() {
+    var P = window.LG_CANVAS.palette();
     meshCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
     meshCtx.clearRect(0, 0, width, height);
     fitSpace();
-    drawSpace();
+    drawSpace(P);
     meshCtx.lineJoin = 'round';
     meshCtx.lineWidth = 0.8;
 
@@ -193,7 +194,8 @@
       });
       // 远处的网线略暗，碗的纵深才读得出来。
       var depth = (sum / line.points.length - near) / span;
-      meshCtx.strokeStyle = 'rgba(255,255,255,' + (0.8 - 0.36 * depth).toFixed(3) + ')';
+      var meshAlpha = P.theme === 'day' ? (0.62 - 0.28 * depth) : (0.8 - 0.36 * depth);
+      meshCtx.strokeStyle = 'rgba(' + P.particleMeshRgb + ',' + meshAlpha.toFixed(3) + ')';
       meshCtx.stroke();
     });
 
@@ -205,12 +207,12 @@
     });
     meshCtx.closePath();
     meshCtx.lineWidth = 1.4;
-    meshCtx.strokeStyle = 'rgba(255,255,255,.95)';
+    meshCtx.strokeStyle = 'rgba(' + P.particleMeshRgb + ',' + (P.theme === 'day' ? '.90' : '.95') + ')';
     meshCtx.stroke();
     meshDirty = false;
   }
 
-  function drawTrail(item) {
+  function drawTrail(item, P) {
     var p = item.p;
     if (p.trail.length < 2) return;
     var multi = mode === 'multi';
@@ -223,7 +225,7 @@
     });
     ctx.setLineDash([3, 3]);
     ctx.lineWidth = multi ? 1 : 1.3;
-    ctx.strokeStyle = multi ? 'rgba(255,214,84,.3)' : 'rgba(255,214,84,.5)';
+    ctx.strokeStyle = 'rgba(' + P.particleTrailRgb + ',' + (multi ? (P.theme === 'day' ? '.38' : '.3') : (P.theme === 'day' ? '.55' : '.5')) + ')';
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -234,18 +236,18 @@
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(item.screen.x, item.screen.y);
     ctx.lineWidth = multi ? 1.4 : 2.2;
-    ctx.strokeStyle = 'rgba(255,226,110,' + ((multi ? 0.22 : 0.35) + (multi ? 0.45 : 0.6) * p.light).toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(' + P.particleHotRgb + ',' + ((multi ? 0.22 : 0.35) + (multi ? 0.45 : 0.6) * p.light).toFixed(3) + ')';
     ctx.stroke();
     if (!multi) {
       ctx.beginPath();
       ctx.arc(from.x, from.y, 4, 0, 2 * Math.PI);
       ctx.lineWidth = 1.6;
-      ctx.strokeStyle = '#ffe27a';
+      ctx.strokeStyle = P.particleHot;
       ctx.stroke();
     }
   }
 
-  function drawDot(item, now) {
+  function drawDot(item, now, P) {
     var p = item.p;
     var s = item.screen;
     var single = mode === 'single';
@@ -255,8 +257,9 @@
       : 1;
     var halo = radius + (single ? 6 : 3) + (single ? 16 : 9) * p.light;
     var glow = ctx.createRadialGradient(s.x, s.y, radius / 2, s.x, s.y, halo);
-    glow.addColorStop(0, 'rgba(255,214,54,' + ((single ? 0.62 : 0.5) * p.light * flicker).toFixed(3) + ')');
-    glow.addColorStop(1, 'rgba(255,214,54,0)');
+    var glowStrength = P.theme === 'day' ? 0.78 : 1;
+    glow.addColorStop(0, 'rgba(' + P.particleGlowRgb + ',' + ((single ? 0.62 : 0.5) * p.light * flicker * glowStrength).toFixed(3) + ')');
+    glow.addColorStop(1, 'rgba(' + P.particleGlowRgb + ',0)');
     ctx.beginPath();
     ctx.arc(s.x, s.y, halo, 0, 2 * Math.PI);
     ctx.fillStyle = glow;
@@ -265,8 +268,10 @@
     ctx.globalAlpha = flicker;
     ctx.beginPath();
     ctx.arc(s.x, s.y, radius, 0, 2 * Math.PI);
-    ctx.fillStyle = 'hsl(48, 96%, ' + (30 + 48 * p.light) + '%)';
-    ctx.strokeStyle = '#17120a';
+    ctx.fillStyle = P.theme === 'day'
+      ? 'hsl(38, 96%, ' + (30 + 40 * p.light) + '%)'
+      : 'hsl(48, 96%, ' + (30 + 48 * p.light) + '%)';
+    ctx.strokeStyle = P.particleRing;
     ctx.lineWidth = single ? 1.5 : 1;
     ctx.fill();
     ctx.stroke();
@@ -279,6 +284,7 @@
 
   function draw(now) {
     frameId = 0;
+    var P = window.LG_CANVAS.palette();
     if (meshDirty) drawMesh();
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -293,8 +299,8 @@
       return { p: p, k: k, b: b, loss: loss, screen: project(k, b, loss) };
     });
     items.sort(function (a, b) { return b.screen.depth - a.screen.depth; });
-    items.forEach(drawTrail);
-    items.forEach(function (item) { drawDot(item, now); });
+    items.forEach(function (item) { drawTrail(item, P); });
+    items.forEach(function (item) { drawDot(item, now, P); });
 
     var flickering = playing && !reducedMotion.matches && particles.some(function (p) { return p.status === 'oscillating'; });
     if ((transition && t < 1) || flickering) requestDraw();
@@ -574,12 +580,23 @@
     }
   }
 
+  /** 主页面在白天 / 黑夜之间切换时：清掉已缓存的网格，并按新色板重绘。 */
+  function refreshTheme() {
+    var P = window.LG_CANVAS.palette();
+    canvas.setAttribute('aria-label', P.theme === 'day'
+      ? '深灰蓝扁圆网格与琥珀色粒子的三维损失曲面'
+      : '白色扁圆网格与黄色粒子的三维损失曲面');
+    meshDirty = true;
+    if (visible) requestDraw();
+  }
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && visible) stop();
   });
   new ResizeObserver(resize).observe(canvas);
   window.LGUI.particleView = {
     setVisible: setVisible,
+    refreshTheme: refreshTheme,
     camera: function () {
       return { yaw: camera.yaw, pitch: camera.pitch, cx: camera.cx, cy: camera.cy, scale: camera.scale };
     },

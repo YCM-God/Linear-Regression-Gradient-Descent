@@ -46,6 +46,7 @@ const REQUIRED_IDS = [
   'live-region', 'toast',
   // 视图切换 / 三维视图
   'teaching-view', 'particle-view', 'show-teaching', 'show-particles', 'open-particles',
+  'page-theme-switch', 'theme-day', 'theme-night',
   'particle-canvas', 'particle-controls', 'particle-dataset', 'particle-rate', 'particle-speed',
   'rate-value', 'particle-speed-value', 'particle-play', 'particle-step', 'particle-reset',
   'mode-single', 'mode-multi', 'view-reset', 'round', 'particle-summary', 'particle-readouts',
@@ -55,6 +56,10 @@ const REQUIRED_IDS = [
   'glass-clarity', 'glass-clarity-value', 'glass-clarity-pct', 'glass-clarity-tier',
   'glass-clarity-reset',
   'glass-preset-frosted', 'glass-preset-standard', 'glass-preset-clear',
+  'glass-color-label', 'glass-theme-name', 'glass-themes',
+  'glass-theme-abyss', 'glass-theme-mint', 'glass-theme-violet', 'glass-theme-rose', 'glass-theme-amber',
+  'glass-adjust', 'glass-adjust-toggle', 'glass-adjust-panel', 'glass-adjust-title',
+  'glass-adjust-clarity', 'glass-adjust-theme', 'glass-adjust-action',
   'settings-nav', 'settings-content', 'settings-title', 'settings-desc',
 ];
 
@@ -207,6 +212,76 @@ test('页面初始渲染值与 static HTML 兜底一致：k=0、b=0、J=9.981、
   assert.ok(Math.abs(j - 9.981) < 5e-4, `J(0,0)=${j} 应能显示为 9.981`);
   assert.ok(Math.abs(m - 19.96) < 5e-3, `MSE(0,0)=${m} 应能显示为 19.96`);
   assert.ok(Math.abs(m - 2 * j) < 1e-12);
+});
+
+test('主页面白天 / 黑夜主题：首帧恢复、切换按钮、日间色板与突出演示文字样式齐全', () => {
+  assert.match(HTML, /<html lang="zh-CN" data-page-theme="night">/, '首帧默认应为黑夜，避免无脚本时闪白');
+  assert.match(HTML, /<meta name="color-scheme" content="dark light">/);
+  assert.match(HTML, /lg\.pageTheme\.v1/, '首帧脚本应从 localStorage 恢复主页面主题');
+  assert.match(HTML, /id="theme-day"[^>]*data-page-theme="day"[^>]*aria-pressed="false"/);
+  assert.match(HTML, /id="theme-night"[^>]*data-page-theme="night"[^>]*aria-pressed="true"/);
+  const group = HTML.match(/<div id="page-theme-switch"[^>]*>/);
+  assert.ok(group && /role="group"/.test(group[0]) && /aria-label="主页面主题"/.test(group[0]), '主题切换应有可访问的分组名称');
+
+  // 日间 token：深色文字下沉、语义色加深以适配浅底；画布与三维色板同步换用日间变量。
+  for (const decl of [
+    '--bg-0: #EEF3F8', '--bg-1: #FFFFFF', '--bg-chart: #F8FAFC', '--text-1: #0F172A',
+    '--text-2: #334155', '--text-3: #526174', '--data: #0E7490', '--param: #9A4A06',
+    '--loss: #6D28D9', '--ok: #047857', '--warn: #92400E', '--danger: #B91C1C',
+    '--chart-grid: #DCE6EF', '--p-mesh-rgb: 51, 65, 85', '--p-axis-k: #1D4ED8',
+  ]) {
+    assert.ok(CSS.includes(decl), `白天色板缺少 ${decl}`);
+  }
+  assert.match(CSS, /html\[data-page-theme="day"\]\s*\{[^}]*color-scheme:\s*light/s);
+  assert.match(CSS, /\.theme-switch\s*\{/);
+  assert.match(CSS, /\.theme-option\[aria-pressed="true"\]\s*\{/);
+  assert.match(CSS, /html\[data-page-theme="day"\]\s+\.theme-switch\s*\{/);
+  assert.match(CSS, /html\[data-page-theme="day"\]\s+\.card\s*\{/);
+  assert.match(CSS, /html\[data-page-theme="day"\]\s+\.chart-card\.is-zoomed\s*\{/);
+  assert.match(CSS, /html\[data-page-theme="day"\]\s+#nc-panel\.nc-modal\s*\{/);
+  // 设置玻璃层不随主页面变白：在自己的命名空间内固定深色文字与语义色。
+  assert.match(CSS, /\.settings-view\s*\{[^}]*--text-1:\s*#E8EEF5[^}]*--param:\s*#FFB74D[^}]*--loss:\s*#A78BFA/s);
+  // 演示文字：两套主题共用更大的高对比正文、实心强调标签与整条暖色底。
+  assert.match(CSS, /\.step-copy\s*\{[^}]*border-left:\s*3px solid var\(--param\)[^}]*background:\s*linear-gradient/s);
+  assert.match(CSS, /\.step-copy p\s*\{[^}]*font-size:\s*13px[^}]*font-weight:\s*500[^}]*color:\s*var\(--text-1\)[^}]*white-space:\s*normal/s);
+  assert.match(CSS, /\.step-tag\s*\{[^}]*font-weight:\s*600[^}]*color:\s*#16120A[^}]*background:\s*var\(--param\)/s);
+  assert.match(CSS, /html\[data-page-theme="day"\]\s+\.step-tag\s*\{[^}]*color:\s*#FFF8ED[^}]*background:\s*#B45309/s);
+  assert.match(read('src/particles.css'), /html\[data-page-theme="day"\]\s+\.particle-view\s+\.stage\s*\{[^}]*background:\s*#F8FAFC/s);
+  for (const rel of ['src/app.js', 'src/ui/canvas.js', 'src/ui/dataView.js', 'src/ui/paramView.js', 'src/ui/sliceView.js', 'src/ui/nonconvexView.js', 'src/ui/particlePage.js']) {
+    assert.match(read(rel), /--p-|--chart-|palette\(|data-page-theme|PAGE_THEME_KEY|COLORS_DAY/, `${rel} 应接入主题化画布色板`);
+  }
+});
+
+test('主页面两套主题：演示正文 / 标签 / 日间语义色对比度达标', () => {
+  const rgb = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lin = (c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const contrast = (a, b) => {
+    const [hi, lo] = [lum(rgb(a)), lum(rgb(b))].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+  const blend = (fg, alpha, bg) => {
+    const f = rgb(fg);
+    const b = rgb(bg);
+    return '#' + f.map((c, i) => Math.round(alpha * c + (1 - alpha) * b[i]).toString(16).padStart(2, '0')).join('');
+  };
+
+  // 演示正文：黑夜是亮字压暖调深底，白天是深字压暖调浅底；目标按 WCAG AAA ≥ 7:1。
+  const nightBanner = blend('#FFB74D', 0.14, '#141C28');
+  const dayBanner = blend('#F59E0B', 0.19, '#FFFFFF');
+  assert.ok(contrast('#E8EEF5', nightBanner) >= 7, `黑夜演示正文对比度不足：${contrast('#E8EEF5', nightBanner).toFixed(2)}`);
+  assert.ok(contrast('#0F172A', dayBanner) >= 7, `白天演示正文对比度不足：${contrast('#0F172A', dayBanner).toFixed(2)}`);
+  // 实心步骤标签：两套主题均按普通文字 ≥ 4.5:1。
+  assert.ok(contrast('#16120A', '#FFB74D') >= 4.5, '黑夜步骤标签对比度不足');
+  assert.ok(contrast('#FFF8ED', '#B45309') >= 4.5, '白天步骤标签对比度不足');
+  // 日间语义色压在白色卡片 / 页面浅底上时仍需可读。
+  for (const [name, color] of [['data', '#0E7490'], ['param', '#9A4A06'], ['loss', '#6D28D9'], ['ok', '#047857'], ['warn', '#92400E'], ['danger', '#B91C1C']]) {
+    assert.ok(contrast(color, '#FFFFFF') >= 4.5, `日间 --${name} 在白底上对比度不足`);
+    assert.ok(contrast(color, '#EEF3F8') >= 4.5, `日间 --${name} 在页面底色上对比度不足`);
+  }
 });
 
 function listJs() {

@@ -40,6 +40,21 @@ const SETTINGS_IDS = [
   'glass-preset-frosted',
   'glass-preset-standard',
   'glass-preset-clear',
+  'glass-color-label',
+  'glass-theme-name',
+  'glass-themes',
+  'glass-theme-abyss',
+  'glass-theme-mint',
+  'glass-theme-violet',
+  'glass-theme-rose',
+  'glass-theme-amber',
+  'glass-adjust',
+  'glass-adjust-toggle',
+  'glass-adjust-panel',
+  'glass-adjust-title',
+  'glass-adjust-clarity',
+  'glass-adjust-theme',
+  'glass-adjust-action',
   'settings-nav',
   'settings-content',
 ];
@@ -76,6 +91,35 @@ const CLARITY_VARS = {
   100: { clarity: 100, blur: 0, tint: 0.62, saturate: 1.5 },
 };
 
+/** 玻璃配色：每套只换玻璃色调与强调色，不改变清晰度映射和可读性底衬。 */
+const GLASS_THEMES = {
+  abyss: {
+    label: '深海蓝', surfaceRgb: '12, 18, 26', scrimRgb: '9, 14, 20', sheenRgb: '120, 145, 175',
+    accent: '#4DD0E1', accentBright: '#67E8F9', accentRgb: '77, 208, 225', accentBrightRgb: '103, 232, 249',
+    glowA: '77, 208, 225', glowB: '167, 139, 250',
+  },
+  mint: {
+    label: '薄荷绿', surfaceRgb: '9, 25, 23', scrimRgb: '5, 17, 16', sheenRgb: '110, 175, 165',
+    accent: '#5EEAD4', accentBright: '#99F6E4', accentRgb: '94, 234, 212', accentBrightRgb: '153, 246, 228',
+    glowA: '52, 211, 153', glowB: '45, 212, 191',
+  },
+  violet: {
+    label: '暮光紫', surfaceRgb: '20, 14, 34', scrimRgb: '13, 9, 25', sheenRgb: '155, 135, 205',
+    accent: '#C4B5FD', accentBright: '#DDD6FE', accentRgb: '196, 181, 253', accentBrightRgb: '221, 214, 254',
+    glowA: '167, 139, 250', glowB: '232, 121, 249',
+  },
+  rose: {
+    label: '玫瑰粉', surfaceRgb: '30, 15, 24', scrimRgb: '21, 10, 17', sheenRgb: '190, 135, 155',
+    accent: '#FDA4AF', accentBright: '#FECDD3', accentRgb: '253, 164, 175', accentBrightRgb: '254, 205, 211',
+    glowA: '251, 113, 133', glowB: '255, 146, 110',
+  },
+  amber: {
+    label: '琥珀金', surfaceRgb: '27, 20, 11', scrimRgb: '18, 13, 7', sheenRgb: '190, 155, 100',
+    accent: '#FCD34D', accentBright: '#FEF08A', accentRgb: '252, 211, 77', accentBrightRgb: '254, 240, 138',
+    glowA: '251, 191, 36', glowB: '249, 115, 22',
+  },
+};
+
 function assertFileExists(rel) {
   assert.ok(
     fs.existsSync(path.join(ROOT, rel)),
@@ -87,6 +131,15 @@ function assertFileExists(rel) {
 function tagById(html, id) {
   const tags = html.match(/<[a-zA-Z][^>]*>/g) || [];
   return tags.find((tag) => new RegExp(`(?:^|\\s)id="${id}"`).test(tag)) || null;
+}
+
+/** 取某个按钮从 <button> 到 </button> 的完整片段（验证其内部预览珠与文字）。 */
+function buttonById(html, id) {
+  const at = html.indexOf(`id="${id}"`);
+  if (at < 0) return '';
+  const start = html.lastIndexOf('<button', at);
+  const end = html.indexOf('</button>', at);
+  return start >= 0 && end > at ? html.slice(start, end + 9) : '';
 }
 
 /** 取开标签上某个属性的值，没有则 null。 */
@@ -171,6 +224,37 @@ test('index.html：设置按钮 / 玻璃层 ARIA 与滑杆属性正确（§1）'
   assert.equal(attr(slider, 'max'), '100', '#glass-clarity max 应为 100');
   assert.equal(attr(slider, 'step'), '1', '#glass-clarity step 应为 1');
   assert.equal(attr(slider, 'value'), '64', '#glass-clarity value 应为 64');
+
+  // 玻璃配色：五个可切换的预设按钮，默认选中深海蓝。
+  const themeIds = Object.keys(GLASS_THEMES);
+  for (const id of themeIds) {
+    const button = tagById(HTML, 'glass-theme-' + id);
+    const block = buttonById(HTML, 'glass-theme-' + id);
+    assert.ok(button, `缺少玻璃配色按钮 #glass-theme-${id}`);
+    assert.equal(attr(button, 'data-glass-theme'), id, `#glass-theme-${id} 的 data-glass-theme 应为 ${id}`);
+    assert.equal(attr(button, 'aria-pressed'), id === 'abyss' ? 'true' : 'false', `#glass-theme-${id} 初始 aria-pressed`);
+    assert.ok(block.includes('settings-theme-swatch'), `#glass-theme-${id} 缺少玻璃色预览珠`);
+    assert.ok(block.includes(GLASS_THEMES[id].label), `#glass-theme-${id} 缺少中文名称`);
+  }
+  const themeGroup = tagById(HTML, 'glass-themes');
+  assert.equal(attr(themeGroup, 'role'), 'group', '#glass-themes 应为按钮组');
+  assert.equal(attr(themeGroup, 'aria-labelledby'), 'glass-color-label', '#glass-themes 应关联配色标题');
+  assert.equal((HTML.match(/class="settings-theme[ "]/g) || []).length, 5, '应有且仅有 5 个玻璃配色按钮');
+
+  // 玻璃外观调节区：默认是一个折叠的 disclosure 按钮，清晰度与配色控件在可收放面板内。
+  const adjust = tagById(HTML, 'glass-adjust');
+  const toggle = tagById(HTML, 'glass-adjust-toggle');
+  const panel = tagById(HTML, 'glass-adjust-panel');
+  assert.ok(adjust && toggle && panel, '缺少玻璃外观可收放结构');
+  assert.equal(attr(adjust, 'aria-labelledby'), 'glass-adjust-title');
+  assert.equal(attr(toggle, 'aria-expanded'), 'false', '调节区默认应收起');
+  assert.equal(attr(toggle, 'aria-controls'), 'glass-adjust-panel', '展开按钮应关联调节面板');
+  assert.equal(hasBooleanAttr(panel, 'hidden'), true, '调节面板初始应有 hidden');
+  const action = tagById(HTML, 'glass-adjust-action');
+  assert.equal(attr(tagById(HTML, 'glass-adjust-clarity'), 'id'), 'glass-adjust-clarity');
+  assert.equal(attr(tagById(HTML, 'glass-adjust-theme'), 'id'), 'glass-adjust-theme');
+  assert.ok(action && HTML.includes('展开调节'), '折叠态应显示「展开调节」提示');
+  assert.match(HTML.match(/<div id="glass-adjust-panel"[\s\S]*?<\/section>/)[0], /id="glass-clarity"[\s\S]*id="glass-themes"/, '清晰度与配色控件都应位于可收放面板内');
 });
 
 test('index.html：设置 DOM 位置符合 §1（按钮在 topbar-status 后、覆盖层在 live-region 前）', () => {
@@ -343,6 +427,50 @@ test('settings.js：无 DOM 时 open/close/isOpen 不抛错（§3.1）', () => {
   assert.equal(api.isOpen(), false, '无 DOM 时 isOpen() 应返回 false');
 });
 
+test('settings.js：五套玻璃配色 → CSS 变量映射，非法值回退默认', () => {
+  const api = loadSettingsApi();
+  assert.equal(api.DEFAULT_THEME, 'abyss', 'DEFAULT_THEME 应为 abyss');
+  assert.equal(api.THEME_STORAGE_KEY, 'lg.glassTheme.v1', '配色使用独立存储键，不破坏旧清晰度记忆');
+  assert.deepEqual(plain(api.THEMES).map((item) => item.id), Object.keys(GLASS_THEMES), '配色顺序 / id 不符');
+  assert.equal(typeof api.normalizeTheme, 'function');
+  assert.equal(typeof api.themeToVars, 'function');
+
+  for (const [id, expected] of Object.entries(GLASS_THEMES)) {
+    assert.equal(api.normalizeTheme(id), id, `normalizeTheme(${id})`);
+    assert.equal(api.normalizeTheme(`  ${id.toUpperCase()}  `), id, `normalizeTheme 应兼容首尾空格与大小写：${id}`);
+    assert.deepEqual(plain(api.themeToVars(id)), { theme: id, ...expected }, `themeToVars(${id})`);
+  }
+  for (const bad of ['', 'neon', 'abyss;--x:y', null, undefined, 42, {}, []]) {
+    assert.equal(api.normalizeTheme(bad), 'abyss', `非法配色 ${String(bad)} 应回退默认`);
+    assert.deepEqual(plain(api.themeToVars(bad)), { theme: 'abyss', ...GLASS_THEMES.abyss }, `themeToVars 非法值 ${String(bad)}`);
+  }
+});
+
+test('settings.js：无 DOM 时可读取 / 切换配色，且不抛错', () => {
+  const api = loadSettingsApi();
+  assert.equal(typeof api.getTheme, 'function');
+  assert.equal(typeof api.setTheme, 'function');
+  assert.equal(api.getTheme(), 'abyss', '初始应为默认配色');
+  assert.equal(api.setTheme('mint'), 'mint');
+  assert.equal(api.getTheme(), 'mint');
+  assert.equal(api.setTheme('not-a-theme'), 'abyss', 'setTheme 非法值应回到默认');
+  assert.doesNotThrow(() => api.setTheme('rose', { persist: false }));
+});
+
+test('settings.js：玻璃调节区默认收起，API 可展开 / 收起 / 切换（无 DOM 安全）', () => {
+  const api = loadSettingsApi();
+  for (const name of ['isGlassAdjustOpen', 'setGlassAdjustOpen', 'toggleGlassAdjust']) {
+    assert.equal(typeof api[name], 'function', `api.${name} 应为函数`);
+  }
+  assert.equal(api.isGlassAdjustOpen(), false, '初始应为收起');
+  assert.equal(api.setGlassAdjustOpen(true), true);
+  assert.equal(api.isGlassAdjustOpen(), true);
+  assert.equal(api.toggleGlassAdjust(), false, 'toggle 应收起');
+  assert.equal(api.toggleGlassAdjust(), true, 'toggle 应展开');
+  assert.equal(api.setGlassAdjustOpen(false), false);
+  assert.equal(api.isGlassAdjustOpen(), false);
+});
+
 test('settingsContent.js：how-this-lab 每条都有可定位的 target（「去看 →」）', () => {
   const content = loadContent();
   const section = content.sections.find((item) => item.id === 'how-this-lab');
@@ -423,6 +551,44 @@ test('通透档对比度：面板底衬压在最亮背景上，正文仍 ≥ 4.5
   }
 });
 
+test('五套玻璃配色在 100% 通透档：正文与主题强调文字对比度仍 ≥ 4.5:1', () => {
+  const api = loadSettingsApi();
+  const rgb = (csv) => csv.split(',').map((n) => Number(n.trim()));
+  const hex = (h) => [1, 3, 5].map((i) => parseInt(h.slice(i, i + 2), 16));
+  const lin = (c) => {
+    const s = c / 255;
+    return s <= 0.04045 ? s / 12.92 : Math.pow((s + 0.055) / 1.055, 2.4);
+  };
+  const lum = (c) => 0.2126 * lin(c[0]) + 0.7152 * lin(c[1]) + 0.0722 * lin(c[2]);
+  const over = (fg, a, bg) => fg.map((c, i) => a * c + (1 - a) * bg[i]);
+  const contrast = (a, b) => {
+    const [hi, lo] = [lum(a), lum(b)].sort((x, y) => y - x);
+    return (hi + 0.05) / (lo + 0.05);
+  };
+
+  const TEXT = hex('#A9B7C6');
+  const TINT = 0.62; // 清晰度 100 时的 --glass-tint（由 clarityToVars(100) 给出）
+  const BAND = 0.74;
+  const CARD = 0.70;
+
+  for (const id of Object.keys(GLASS_THEMES)) {
+    const vars = api.themeToVars(id);
+    assert.equal(api.clarityToVars(100).tint, TINT, '换配色不应改变清晰度映射');
+    const shell = rgb(vars.surfaceRgb);
+    const scrim = rgb(vars.scrimRgb);
+    const accentBright = hex(vars.accentBright);
+    for (const bg of ['#FFB74D', '#FEF3C7', '#FFFFFF']) {
+      const behind = over(shell, TINT, hex(bg));
+      const band = over(scrim, BAND, behind);
+      const card = over(scrim, CARD, behind);
+      assert.ok(contrast(TEXT, band) >= 4.5, `${id} 头部/底栏正文压在 ${bg} 上对比度不足`);
+      assert.ok(contrast(TEXT, card) >= 4.5, `${id} 正文压在 ${bg} 上对比度不足`);
+      assert.ok(contrast(accentBright, card) >= 4.5, `${id} 主题强调文字压在 ${bg} 上对比度不足`);
+      assert.ok(contrast(accentBright, band) >= 4.5, `${id} 主题高亮压在最亮底衬上对比度不足`);
+    }
+  }
+});
+
 test('src/styles.css：玻璃层关键样式齐全（§4）', () => {
   assert.match(CSS, /\.settings-view\b/, 'styles.css 缺少 .settings-view');
   assert.match(CSS, /\.settings-shell\b/, 'styles.css 缺少 .settings-shell');
@@ -442,4 +608,16 @@ test('src/styles.css：玻璃层关键样式齐全（§4）', () => {
   assert.match(CSS, /\.settings-sum\b/, 'styles.css 缺少 Σ 上下限 .settings-sum');
   assert.match(CSS, /\.settings-figure\b/, 'styles.css 缺少示意图 .settings-figure');
   assert.match(CSS, /\.settings-kw-data\b/, 'styles.css 缺少关键词着色 .settings-kw-data');
+  assert.match(CSS, /--glass-surface-rgb\s*:/, 'styles.css 缺少主题化的玻璃底色变量');
+  assert.match(CSS, /--glass-scrim-rgb\s*:/, 'styles.css 缺少主题化的可读底衬变量');
+  assert.match(CSS, /\.settings-theme\b/, 'styles.css 缺少玻璃配色按钮');
+  assert.match(CSS, /\.settings-theme-swatch\b/, 'styles.css 缺少玻璃色预览珠');
+  assert.match(CSS, /\.settings-theme\[aria-pressed="true"\]/, 'styles.css 缺少配色选中态');
+  assert.match(CSS, /rgba\(var\(--glass-surface-rgb\), var\(--glass-tint/, '玻璃表面应由配色变量驱动并保留透明度');
+  assert.match(CSS, /backdrop-filter\s*:\s*blur\(var\(--glass-blur/, '换色后仍应使用背景模糊');
+  assert.match(CSS, /\.settings-glass-toggle\s*\{/, '缺少可收放摘要按钮 .settings-glass-toggle');
+  assert.match(CSS, /\.settings-glass-toggle:focus-visible\s*\{/, '缺失摘要按钮的键盘焦点样式');
+  assert.match(CSS, /\.settings-glass-panel\s*\{/, '缺少可收放面板 .settings-glass-panel');
+  assert.match(CSS, /\.settings-glass-control\.is-open\s+\.settings-glass-toggle-chevron\s*\{[^}]*rotate\(180deg\)/s, '展开时箭头应旋转');
+  assert.match(CSS, /\.settings-glass-toggle-summary\b/, '收起时应保留清晰度 / 配色摘要');
 });

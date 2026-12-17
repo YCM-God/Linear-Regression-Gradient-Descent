@@ -1153,6 +1153,274 @@ async function main() {
   check('可切回二维教学，保留二维实验进度', back);
   }
 
+  /* ---------------- 6.5 主页面白天 / 黑夜主题 ---------------- */
+  await client.send('Emulation.setDeviceMetricsOverride', { width: 1440, height: 900, deviceScaleFactor: 1, mobile: false });
+  await evaluate(`(() => {
+    document.getElementById('show-teaching').click();
+    const first = document.querySelector('#step-rail [data-step="step-1"]');
+    if (first) first.click();
+  })()`);
+  await sleep(550);
+
+  const readPageTheme = () => evaluate(`(() => {
+    const root = document.documentElement;
+    const cs = getComputedStyle(root);
+    const bodyCS = getComputedStyle(document.body);
+    const countCanvas = (id) => {
+      const canvas = document.getElementById(id);
+      const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let dark = 0;
+      let light = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        const r = d[i], g = d[i + 1], b = d[i + 2];
+        if (r < 32 && g < 38 && b < 48) dark += 1;
+        if (r > 232 && g > 236 && b > 240) light += 1;
+      }
+      return { dark, light, w: canvas.width, h: canvas.height };
+    };
+    const text = document.getElementById('step-text');
+    const tc = getComputedStyle(text);
+    const tag = document.getElementById('step-tag');
+    const gc = getComputedStyle(tag);
+    const banner = document.getElementById('step-copy');
+    const bi = getComputedStyle(banner);
+    return {
+      theme: root.getAttribute('data-page-theme'),
+      stored: localStorage.getItem('lg.pageTheme.v1'),
+      api: window.LGUI && window.LGUI.pageTheme ? window.LGUI.pageTheme.getTheme() : null,
+      apiFns: !!(window.LGUI && window.LGUI.pageTheme && typeof window.LGUI.pageTheme.setTheme === 'function' && typeof window.LGUI.pageTheme.normalizeTheme === 'function'),
+      pressed: [...document.querySelectorAll('.theme-option')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.id),
+      bgVar: cs.getPropertyValue('--bg-0').trim(),
+      textVar: cs.getPropertyValue('--text-1').trim(),
+      bodyBg: bodyCS.backgroundColor,
+      cardBg: getComputedStyle(document.getElementById('data-panel')).backgroundImage,
+      data: countCanvas('data-canvas'),
+      param: countCanvas('param-canvas'),
+      demo: {
+        color: tc.color, weight: tc.fontWeight, size: tc.fontSize, lineHeight: tc.lineHeight,
+        whiteSpace: tc.whiteSpace, overflow: tc.overflow, text: text.textContent.trim(),
+        rectH: Math.round(text.getBoundingClientRect().height), clientH: text.clientHeight, scrollH: text.scrollHeight,
+      },
+      tag: { color: gc.color, bg: gc.backgroundColor, border: gc.borderColor },
+      banner: { bg: bi.backgroundImage, borderLeft: bi.borderLeftColor, borderTop: bi.borderTopColor, shadow: bi.boxShadow },
+    };
+  })()`);
+
+  const nightTheme = await readPageTheme();
+  await screenshot('theme-night-1440.png');
+  check('主页面默认黑夜：主题 API 就绪、选中「黑夜」、双画布为深色底',
+    nightTheme.theme === 'night' && nightTheme.api === 'night' && nightTheme.apiFns && nightTheme.stored === null &&
+    nightTheme.pressed.join(',') === 'theme-night' && nightTheme.bgVar === '#0A0F16' && nightTheme.textVar === '#E8EEF5' &&
+    nightTheme.data.dark > 20000 && nightTheme.param.dark > 10000,
+    JSON.stringify({ theme: nightTheme.theme, api: nightTheme.api, pressed: nightTheme.pressed, bgVar: nightTheme.bgVar, textVar: nightTheme.textVar, data: nightTheme.data, param: nightTheme.param }));
+  check('黑夜演示文字：高亮正文 13px / 500、实心琥珀标签、可换行完整显示、暖色强调带',
+    nightTheme.demo.color === 'rgb(232, 238, 245)' && nightTheme.demo.weight === '500' && nightTheme.demo.size === '13px' &&
+    nightTheme.demo.whiteSpace === 'normal' && nightTheme.demo.overflow !== 'hidden' &&
+    nightTheme.demo.scrollH <= nightTheme.demo.clientH + 1 && nightTheme.demo.rectH >= 19 &&
+    nightTheme.demo.text.endsWith('数越小，线越贴合。') &&
+    nightTheme.tag.bg === 'rgb(255, 183, 77)' && nightTheme.tag.color === 'rgb(22, 18, 10)' &&
+    nightTheme.banner.borderLeft === 'rgb(255, 183, 77)' && nightTheme.banner.bg.includes('linear-gradient'),
+    JSON.stringify({ demo: nightTheme.demo, tag: nightTheme.tag, banner: nightTheme.banner }));
+
+  await evaluate(`document.getElementById('theme-day').click()`);
+  await sleep(650);
+  const dayTheme = await readPageTheme();
+  await screenshot('theme-day-1440.png');
+  check('切换白天：全页浅色 token / 卡片 / 双画布换色，选中「白天」并记忆',
+    dayTheme.theme === 'day' && dayTheme.api === 'day' && dayTheme.stored === 'day' &&
+    dayTheme.pressed.join(',') === 'theme-day' && dayTheme.bgVar === '#EEF3F8' && dayTheme.textVar === '#0F172A' &&
+    dayTheme.bodyBg === 'rgb(238, 243, 248)' && dayTheme.cardBg.includes('rgba(255, 255, 255') &&
+    dayTheme.data.light > 20000 && dayTheme.param.light > 10000,
+    JSON.stringify({ theme: dayTheme.theme, api: dayTheme.api, stored: dayTheme.stored, pressed: dayTheme.pressed, bgVar: dayTheme.bgVar, textVar: dayTheme.textVar, bodyBg: dayTheme.bodyBg, cardBg: dayTheme.cardBg.slice(0, 110), data: dayTheme.data, param: dayTheme.param }));
+  check('白天演示文字：同样高对比深色正文 + 深琥珀标签，强调带保持且完整显示',
+    dayTheme.demo.color === 'rgb(15, 23, 42)' && dayTheme.demo.weight === '500' && dayTheme.demo.size === '13px' &&
+    dayTheme.demo.whiteSpace === 'normal' && dayTheme.demo.overflow !== 'hidden' &&
+    dayTheme.demo.scrollH <= dayTheme.demo.clientH + 1 && dayTheme.demo.rectH >= nightTheme.demo.rectH &&
+    dayTheme.tag.bg === 'rgb(180, 83, 9)' && dayTheme.tag.color === 'rgb(255, 248, 237)' &&
+    dayTheme.banner.borderLeft === 'rgb(217, 119, 6)' && dayTheme.banner.bg.includes('linear-gradient'),
+    JSON.stringify({ demo: dayTheme.demo, tag: dayTheme.tag, banner: dayTheme.banner }));
+
+  /* 白天下的进阶模态、放大层、三维视图也必须一起换色。 */
+  await evaluate(`document.getElementById('open-nc').click()`);
+  await sleep(550);
+  const dayAdvanced = await evaluate(`(() => {
+    const panel = document.getElementById('nc-panel');
+    const cs = getComputedStyle(panel);
+    const canvas = document.getElementById('nc-canvas');
+    const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    let light = 0;
+    for (let i = 0; i < d.length; i += 4) if (d[i] > 232 && d[i + 1] > 236 && d[i + 2] > 240) light += 1;
+    return { open: !panel.hidden, light, bg: cs.backgroundImage, color: cs.color };
+  })()`);
+  await screenshot('theme-day-advanced-1440.png');
+  check('白天「有坑的曲面」：弹层与画布均为浅色，保留紫色语义强调',
+    dayAdvanced.open && dayAdvanced.light > 5000 && dayAdvanced.bg.includes('rgba(250, 248, 255') && dayAdvanced.color === 'rgb(15, 23, 42)',
+    JSON.stringify(dayAdvanced));
+  await evaluate(`document.getElementById('nc-toggle').click()`);
+  await sleep(350);
+
+  await evaluate(`document.getElementById('zoom-data').click()`);
+  await sleep(550);
+  const dayZoom = await evaluate(`(() => {
+    const panel = document.getElementById('data-panel');
+    const cs = getComputedStyle(panel);
+    const countLight = (id) => {
+      const canvas = document.getElementById(id);
+      const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+      let light = 0;
+      for (let i = 0; i < d.length; i += 4) if (d[i] > 232 && d[i + 1] > 236 && d[i + 2] > 240) light += 1;
+      return light;
+    };
+    return { zoomed: panel.classList.contains('is-zoomed'), dataLight: countLight('data-canvas'), sliceLight: countLight('slice-canvas'), bg: cs.backgroundImage };
+  })()`);
+  await screenshot('theme-day-zoom-1440.png');
+  check('白天放大演示层：数据图、L(k) 截面与放大卡片全部为浅色',
+    dayZoom.zoomed && dayZoom.dataLight > 20000 && dayZoom.sliceLight > 10000 && dayZoom.bg.includes('rgb(255, 255, 255)'),
+    JSON.stringify(dayZoom));
+  await evaluate(`document.getElementById('zoom-data-close').click()`);
+  await sleep(350);
+
+  const readParticleTheme = () => evaluate(`(() => {
+    const canvas = document.getElementById('particle-canvas');
+    const d = canvas.getContext('2d').getImageData(0, 0, canvas.width, canvas.height).data;
+    let ink = 0, amber = 0, white = 0;
+    for (let i = 0; i < d.length; i += 4) {
+      if (d[i + 3] < 24) continue;
+      const r = d[i], g = d[i + 1], b = d[i + 2];
+      if (r > 110 && Math.abs(r - g) < 20 && Math.abs(g - b) < 20) white += 1;
+      if (r > 120 && g > 50 && b < 120 && r - g > 20 && g - b > 15) amber += 1;
+      if (r < 155 && g < 170 && b < 195 && Math.abs(r - g) < 45) ink += 1;
+    }
+    return {
+      theme: document.documentElement.getAttribute('data-page-theme'),
+      stageBg: getComputedStyle(document.querySelector('.particle-view .stage')).backgroundColor,
+      controlsBg: getComputedStyle(document.getElementById('particle-controls')).backgroundImage,
+      aria: canvas.getAttribute('aria-label'), ink, amber, white,
+      round: document.getElementById('round').textContent,
+    };
+  })()`);
+  await evaluate(`document.getElementById('show-particles').click()`);
+  await sleep(750);
+  const partDay = await readParticleTheme();
+  await screenshot('theme-day-particles-1440.png');
+  check('白天三维粒子实验：浅色观察舱 + 深灰蓝网格 + 琥珀粒子，画布色板已切换',
+    partDay.theme === 'day' && partDay.stageBg === 'rgb(248, 250, 252)' && partDay.ink > 800 && partDay.amber > 20 && partDay.white < partDay.ink &&
+    partDay.aria.includes('深灰蓝') && partDay.aria.includes('琥珀色'),
+    JSON.stringify(partDay));
+
+  await evaluate(`document.getElementById('theme-night').click()`);
+  await sleep(700);
+  const partNight = await readParticleTheme();
+  check('三维视图内切回黑夜：立即重绘为白色网格 + 黄色粒子，不切视图、不重置迭代',
+    partNight.theme === 'night' && partNight.stageBg === 'rgb(16, 22, 32)' && partNight.white > 800 && partNight.amber > 20 &&
+    partNight.aria.includes('白色') && partNight.round === partDay.round,
+    JSON.stringify(partNight));
+  await evaluate(`document.getElementById('theme-day').click()`);
+  await sleep(700);
+  const partDayAgain = await readParticleTheme();
+  check('三维视图内再次切到白天：网格缓存失效并重绘，日夜双向切换稳定',
+    partDayAgain.theme === 'day' && partDayAgain.stageBg === 'rgb(248, 250, 252)' && partDayAgain.ink > 800 && partDayAgain.amber > 20 &&
+    partDayAgain.round === partDay.round,
+    JSON.stringify(partDayAgain));
+
+  await evaluate(`document.getElementById('show-teaching').click()`);
+  await sleep(450);
+  let themeLoaded = client.waitFor('Page.loadEventFired', 20000);
+  await client.send('Page.reload', { ignoreCache: true });
+  await themeLoaded;
+  await sleep(1000);
+  const restoredDay = await readPageTheme();
+  await screenshot('theme-day-restored-1440.png');
+  check('刷新后直接恢复白天模式并记住选择，双画布仍为浅色且无黑夜闪烁残留',
+    restoredDay.theme === 'day' && restoredDay.stored === 'day' && restoredDay.api === 'day' &&
+    restoredDay.pressed.join(',') === 'theme-day' && restoredDay.bgVar === '#EEF3F8' &&
+    restoredDay.data.light > 20000 && restoredDay.param.light > 10000,
+    JSON.stringify({ theme: restoredDay.theme, stored: restoredDay.stored, pressed: restoredDay.pressed, data: restoredDay.data, param: restoredDay.param }));
+  check('恢复白天后演示文字仍保持突出样式',
+    restoredDay.demo.color === 'rgb(15, 23, 42)' && restoredDay.demo.weight === '500' &&
+    restoredDay.tag.bg === 'rgb(180, 83, 9)' && restoredDay.demo.scrollH <= restoredDay.demo.clientH + 1,
+    JSON.stringify({ demo: restoredDay.demo, tag: restoredDay.tag }));
+
+  /* 设置层是独立的深色玻璃面板：白天背景下仍保留自己的玻璃配色与浅色文字。 */
+  await evaluate(`document.getElementById('open-settings').click()`);
+  await sleep(350);
+  const dayGlass = await evaluate(`(() => {
+    const view = document.getElementById('settings-view');
+    const shell = document.getElementById('settings-shell');
+    const scs = getComputedStyle(shell);
+    const lede = document.getElementById('settings-desc');
+    return {
+      page: document.documentElement.getAttribute('data-page-theme'),
+      open: !view.hidden,
+      textVar: getComputedStyle(view).getPropertyValue('--text-1').trim(),
+      ledeColor: getComputedStyle(lede).color,
+      shellBg: scs.backgroundColor,
+      blur: scs.backdropFilter || scs.webkitBackdropFilter || '',
+      glassTheme: view.getAttribute('data-glass-theme') || 'abyss',
+      glassName: document.getElementById('glass-theme-name').textContent.trim(),
+    };
+  })()`);
+  await screenshot('theme-day-settings-1440.png');
+  check('白天打开设置：主页面仍为白天，深色玻璃面板独立保留自己的配色与浅色正文',
+    dayGlass.page === 'day' && dayGlass.open && dayGlass.textVar === '#E8EEF5' &&
+    dayGlass.ledeColor === 'rgb(169, 183, 198)' && dayGlass.shellBg.startsWith('rgba(12, 18, 26,') &&
+    dayGlass.blur.includes('blur(') && dayGlass.glassName === '深海蓝',
+    JSON.stringify(dayGlass));
+  await evaluate(`document.getElementById('glass-theme-amber').click()`);
+  await sleep(350);
+  const independent = await evaluate(`(() => ({
+    page: document.documentElement.getAttribute('data-page-theme'),
+    pageStored: localStorage.getItem('lg.pageTheme.v1'),
+    glass: document.getElementById('settings-view').getAttribute('data-glass-theme'),
+    glassStored: localStorage.getItem('lg.glassTheme.v1'),
+  }))()`);
+  await screenshot('theme-day-settings-amber-1440.png');
+  check('主页面主题与玻璃配色互不覆盖：白天切玻璃为琥珀金，主页面仍保持白天',
+    independent.page === 'day' && independent.pageStored === 'day' && independent.glass === 'amber' && independent.glassStored === 'amber',
+    JSON.stringify(independent));
+  await evaluate(`document.getElementById('close-settings').click()`);
+  await sleep(350);
+
+  /* 存储被篡改 / 清理不彻底：安全回退默认黑夜。 */
+  await evaluate(`localStorage.setItem('lg.pageTheme.v1', 'neon-unknown')`);
+  themeLoaded = client.waitFor('Page.loadEventFired', 20000);
+  await client.send('Page.reload', { ignoreCache: true });
+  await themeLoaded;
+  await sleep(950);
+  const fallbackTheme = await readPageTheme();
+  check('非法主题记忆安全回退黑夜，不抛错、不影响 API',
+    fallbackTheme.theme === 'night' && fallbackTheme.api === 'night' && fallbackTheme.pressed.join(',') === 'theme-night' &&
+    fallbackTheme.data.dark > 20000,
+    JSON.stringify({ theme: fallbackTheme.theme, api: fallbackTheme.api, pressed: fallbackTheme.pressed, dataDark: fallbackTheme.data.dark }));
+
+  /* 390px 白天：完整换色、不横向溢出，突出文案可换行阅读。 */
+  await evaluate(`document.getElementById('theme-day').click()`);
+  await sleep(450);
+  await client.send('Emulation.setDeviceMetricsOverride', { width: 390, height: 844, deviceScaleFactor: 1, mobile: true });
+  await sleep(550);
+  const mobileDay = await evaluate(`(() => {
+    const text = document.getElementById('step-text');
+    const tc = getComputedStyle(text);
+    const rect = text.getBoundingClientRect();
+    const banner = document.getElementById('step-copy').getBoundingClientRect();
+    return {
+      theme: document.documentElement.getAttribute('data-page-theme'),
+      overflowX: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      textColor: tc.color, weight: tc.fontWeight, size: tc.fontSize, whiteSpace: tc.whiteSpace,
+      textH: Math.round(rect.height), bannerLeft: Math.round(banner.left), bannerRight: Math.round(banner.right), viewport: innerWidth,
+      clipped: text.scrollHeight > text.clientHeight + 1 || text.scrollWidth > text.clientWidth + 1,
+      fullText: text.textContent.trim().endsWith('数越小，线越贴合。'),
+    };
+  })()`);
+  const mobileShot = await client.send('Page.captureScreenshot', { format: 'png', captureBeyondViewport: false });
+  fs.writeFileSync(path.join(ARTIFACTS, 'theme-day-mobile-390.png'), Buffer.from(mobileShot.data, 'base64'));
+  check('390px 白天模式：无横向溢出，高亮演示文字自动多行完整可读',
+    mobileDay.theme === 'day' && mobileDay.overflowX <= 1 && mobileDay.textColor === 'rgb(15, 23, 42)' &&
+    mobileDay.weight === '500' && mobileDay.size === '13px' && mobileDay.whiteSpace === 'normal' && mobileDay.textH >= 60 &&
+    !mobileDay.clipped && mobileDay.fullText && mobileDay.bannerLeft >= 0 && mobileDay.bannerRight <= mobileDay.viewport + 1,
+    JSON.stringify(mobileDay));
+  await client.send('Emulation.clearDeviceMetricsOverride');
+
   /* ---------------- 7. 离线 / 控制台 ---------------- */
   const remote = requests.filter((u) => !u.startsWith('file://') && !u.startsWith('data:') && !u.startsWith('blob:'));
   check('离线可开：所有请求都是本地 file://（除视频链接无外部依赖）', remote.length === 0, JSON.stringify({ total: requests.length, remote }));

@@ -45,7 +45,7 @@ linreg-gd-lab-standalone.html  # 单文件版：内联全部 CSS/JS，双击即�
 particles.html             # 旧入口，自动跳回 index.html#particles
 src/
   app.js                   # 状态机、缩放层/模态层状态、控件绑定、播放循环、rAF 重绘（无构建经典脚本）
-  styles.css               # 深色主题 token、单屏布局、断点、reduced-motion + 设置玻璃层样式
+  styles.css               # 黑夜/白天 token、单屏布局、断点、reduced-motion + 设置玻璃层样式
   ui/
     kernel.js              # ← 由 src/lib 机械转写（见第 3 节），运行时数值内核
     presets.js             # ← 由 data/presets.json 转出（无 fetch）
@@ -60,7 +60,7 @@ src/
     particleModel.js       # 独立页的纯函数：椭圆网格 / 种子 / 单步 / 亮度 / 状态
     particlePage.js        # 三维视图的画布、空间坐标系、动画与控件
     settingsContent.js     # ← 设置层内容数据：线性回归 / 梯度下降 / 本演示器（纯数据）
-    settings.js            # ← 设置玻璃层：清晰度映射、渲染、打开/关闭、焦点与持久化
+    settings.js            # ← 设置玻璃层：清晰度与五套玻璃配色、渲染、打开/关闭、焦点与持久化
   particles.css            # 三维视图样式（作用域 .particle-view）
 src/lib/                   # 数学内核（t1 产出，本任务未改动）
 tools/
@@ -136,8 +136,8 @@ gradient / step / run / runDetailed / lossSurface / lossSlice` 做对拍，结�
 - **进阶模态层**：控制条「进阶：有坑的曲面」按钮打开；`Esc`、关闭按钮或点遮罩退出。打开时主演示暂停。
 - **教学步骤 1–5**：一键套用该步的数据集、α、起点与高亮，并显示讲解。
 - **设置与原理**：点顶栏右侧「⚙ 设置」（或直接打开 `index.html#settings`）进入玻璃层；
-  拖动「玻璃清晰度」可调磨砂 ↔ 通透，`Esc` / 关闭按钮 / 点遮罩退出。页脚已删除，
-  公式口径与快捷键说明可在设置层查看。详见第 12 节。
+  拖动「玻璃清晰度」可调磨砂 ↔ 通透，点「玻璃配色」可在深海蓝 / 薄荷绿 / 暮光紫 / 玫瑰粉 /
+  琥珀金之间切换，`Esc` / 关闭按钮 / 点遮罩退出。公式口径与快捷键说明可在设置层查看。详见第 12 节。
 
 | 按键 | 作用 |
 |---|---|
@@ -295,10 +295,83 @@ gradient / step / run / runDetailed / lossSurface / lossSlice` 做对拍，结�
 `settings-glass-section2-1280.png`、`settings-glass-section3-1280.png`、`settings-glass-formulas-1280.png`、
 `settings-glass-390.png`。
 
+### 12.2 玻璃配色切换（2026-12-17）
+
+在原有「玻璃清晰度」下方加入「玻璃配色」按钮组，**同一块玻璃只换色彩气质**，不改变模糊 / 通透度：
+
+- **五套配色**：深海蓝（默认，保留原观感）、薄荷绿、暮光紫、玫瑰粉、琥珀金，按钮上有带高光的玻璃珠预览。
+- **联动范围**：玻璃底色、角落漏光、外发光、边框描边、滑块、选中导航、公式高亮与「去看」按钮的强调色
+  一起切换；`backdrop-filter` 模糊 / 饱和、透明度、运行时细噪点、顶部内高光与 26px 圆角保持不变。
+- **可读性**：每套配色使用独立的深色玻璃底衬，100% 通透档压在琥珀 / 浅黄 / 纯白上时，
+  正文与主题高亮文字的对比度仍 ≥ 4.5:1（`tests/settings.test.mjs` 逐套验证）。
+- **持久化**：配色单独存入 `localStorage['lg.glassTheme.v1']`，与 `lg.glassClarity.v1` 互不覆盖；
+  刷新后同时还原清晰度与配色，非法 / 被篡改的值安全回退到默认「深海蓝」。
+- **无障碍**：按钮使用 `aria-pressed` 表达选中态，选中后通过 `#live-region` 播报配色名称；
+  桌面 5 列一排，390px 自动折成 3 + 2 两行，无横向溢出。
+- **API**：`window.LGUI.settings.themeToVars(id)` / `normalizeTheme(id)` /
+  `getTheme()` / `setTheme(id, { persist })`；`THEMES` 是五套配色的唯一数据源。
+
+验证（2026-12-17）：`tests/settings.test.mjs` **18 项**、`tests/static.test.mjs` 10 项、
+`tests/settings-smoke.mjs` **57 项**（含五套配色逐一验证、刷新记忆、390px 移动端、可收放调节区）全部通过。
+截图：`tests/artifacts/settings-theme-{abyss,mint,violet,rose,amber}-1280.png`、`settings-open-390.png`。
+
+### 12.3 主页面白天 / 黑夜与演示文字强调（2026-12-17）
+
+主页面本身提供「白天 / 黑夜」两套完整主题，入口在顶栏视图切换旁（`#page-theme-switch`）：
+
+- **默认与记忆**：默认保持黑夜；点「☀ 白天 / ☾ 黑夜」立即切换，选择写入
+  `localStorage['lg.pageTheme.v1']`。`<head>` 中的首帧恢复脚本在样式生效前设置 `data-page-theme`，刷新不闪回；
+  非法 / 被篡改的值安全回退黑夜。与玻璃层的 `lg.glassTheme.v1`、`lg.glassClarity.v1` 完全独立、互不覆盖。
+- **整个主页面换色**：
+  - 顶栏、卡片、步骤轨、读数带、控制条、滑块、开关、toast、放大演示层、「有坑的曲面」弹层均有日间样式；
+  - 四张 Canvas（数据空间、参数空间、L(k) 截面、非凸曲线）改从 `LG_CANVAS.palette()` 取色，
+    白天用浅底、深色语义色、浅色文字描边；参数空间等高线使用 `COLORS_DAY` 并按 `theme` 分键重建缓存；
+  - 三维粒子实验白天切成浅色观察舱、深灰蓝网格与琥珀粒子；`particleView.refreshTheme()` 清网格缓存并即时重绘，
+    `aria-label` 同步说明当前网格 / 粒子颜色；在三维视图内日夜切换不会丢相机、迭代或数据进度。
+- **玻璃设置层保持独立**：白天打开设置，仍是原来的深色毛玻璃与所选玻璃配色（默认深海蓝），
+  玻璃层内直接固定自己的深色文字 / 语义色 token，不随主页面变白；主页面白天 + 玻璃切琥珀金可同时生效。
+- **突出演示文字**（两套主题共用，均在 `.step-copy`）：
+  - 正文 12px 常规 / 灰 → **13px、500 字重、`--text-1` 高对比文字**；暖色渐变底 + 左侧 3px 琥珀强调条 + 细描边；
+  - 步骤标签从空心小字 → **实心琥珀胶囊**（黑夜琥珀底深字，白天深琥珀底暖白字），一眼定位当前演示；
+  - 取消单行省略：文字可自然换行完整显示（1280px 常见两行；390px 手机自动多行），不再截断结论；
+  - 对比度：演示正文黑夜约 10.9:1、白天约 15.5:1；步骤标签约 10.8:1 / 4.76:1；日间六种语义色在白底与
+    页面底色上均 ≥ 4.5:1（`tests/static.test.mjs` 验证）。
+- **API**：`window.LGUI.pageTheme.getTheme()` / `setTheme('day'|'night', { persist, announce })` /
+  `normalizeTheme(value)`；存储键 `lg.pageTheme.v1`。
+
+验证（2026-12-17）：`tests/smoke.mjs` **120/120**（新增主题切换、演示文字排版与对比、白天弹层 / 放大层 /
+三维粒子双向切换、刷新恢复、非法回退、390px、与玻璃主题独立等 15 项）、`tests/static.test.mjs` **10/10**、
+`tests/settings-smoke.mjs` 源码与单文件版各 **57/57**、`tests/settings.test.mjs` **18/18**，全部通过。
+截图：`tests/artifacts/theme-night-1440.png`、`theme-day-1440.png`、`theme-day-advanced-1440.png`、
+`theme-day-zoom-1440.png`、`theme-day-particles-1440.png`、`theme-day-settings-1440.png`、
+`theme-day-mobile-390.png`。
+
+### 12.4 设置玻璃调节区可收放（2026-12-17）
+
+设置弹层里的清晰度 / 配色调节区改为可收放的 **「玻璃外观」摘要条**，不再长期挤占「设置与原理」介绍区：
+
+- **默认收起**：每次打开设置（含 `#settings` 直达）复位为收起；紧凑摘要条同时显示
+  「◐ 玻璃外观 · 清晰度 64% · 标准玻璃 · 配色 深海蓝」与「展开调节 ⌄」，一眼看到当前状态。
+- **按需展开**：点摘要条（或键盘 Enter / Space）展开全部清晰度滑杆、三档预设、恢复默认与五套配色；
+  再点一次收起，摘要实时反映调好的数值与配色，不再与下面的原理介绍争抢纵向空间。
+- **空间实测**：1280×900 下默认收起时 `.settings-body` 高约 474px、首节讲解有约 456px 可见；
+  展开后正文区让位到约 194px，收起恢复。390px 下收起正文区约 606px，展开仍保留约 242px 可滚动阅读区。
+- **状态与无障碍**：使用原生按钮 + `aria-expanded` + `aria-controls="glass-adjust-panel"`；面板用 `hidden` 控制，
+  展开时箭头旋转、标题描边高亮，读屏播报「已展开 / 已收起玻璃外观调节」；Tab 焦点陷阱只包含当前可见控件；
+  展开 / 收起只影响面板可见性，不改变清晰度、配色及其 localStorage 记忆，快捷键 `[` `]` 收起时仍可调清晰度。
+- **玻璃质感延续**：摘要条仍使用所选玻璃主题的底衬、圆角、漏光、强调色与渐变；预览珠、选中态、滑杆、噪点等全部保留。
+- **API**：`window.LGUI.settings.isGlassAdjustOpen()` / `setGlassAdjustOpen(bool)` / `toggleGlassAdjust()`。
+
+验证（2026-12-17）：`tests/settings.test.mjs` **18/18**、`tests/settings-smoke.mjs`
+源码版与单文件版各 **57/57**、`tests/static.test.mjs` **10/10**、`tests/smoke.mjs` **120/120** 全部通过。
+截图：`tests/artifacts/settings-open-1280.png`（默认收起）、`settings-expanded-1280.png`（展开）、
+`settings-collapsed-after-adjust-1280.png`（调完收起，玫瑰粉）、`settings-open-390.png`、
+`settings-expanded-390.png`。
+
 ## 13. 单文件版（2026-12-08）
 
 `linreg-gd-lab-standalone.html`：把 `index.html` 引用的 `styles.css`、`particles.css` 与
-15 个经典脚本内联成一个 HTML（2026-12-09 重新生成后约 323 KB），不依赖 `src/` 目录，双击即可离线运行；
+15 个经典脚本内联成一个 HTML（2026-12-17 重新生成后约 366 KB），不依赖 `src/` 目录，双击即可离线运行；
 二维教学、三维粒子实验、设置玻璃层全部保留。
 
 - 重新生成：`node tools/build-standalone.mjs`（改了 `index.html` / `src/` 之后执行）；

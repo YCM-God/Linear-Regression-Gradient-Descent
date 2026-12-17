@@ -1,9 +1,9 @@
 {
-  "generatedAt": "2026-12-09T14:30:36.666Z",
+  "generatedAt": "2026-12-17T15:41:37.926Z",
   "page": "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/index.html",
   "browser": "C:\\Program Files (x86)\\Microsoft\\Edge\\Application\\msedge.exe",
-  "total": 105,
-  "passed": 105,
+  "total": 120,
+  "passed": 120,
   "failed": 0,
   "checks": [
     {
@@ -34,7 +34,7 @@
     {
       "name": "参数图可拖动当前点换起点",
       "ok": true,
-      "detail": "{\"beforeDrag\":{\"k\":\"0.000\",\"b\":\"0.000\"},\"afterDrag\":{\"k\":\"0.508\",\"b\":\"0.654\"}}"
+      "detail": "{\"beforeDrag\":{\"k\":\"0.000\",\"b\":\"0.000\"},\"afterDrag\":{\"k\":\"0.545\",\"b\":\"0.703\"}}"
     },
     {
       "name": "重置回到起点 (0,0) 且迭代为 0",
@@ -99,7 +99,7 @@
     {
       "name": "读数可复算（step-4 播放 8 步后）：J = 1/(2n)Σe²、MSE = 2J、SSE = 2nJ、梯度与 −α∇J",
       "ok": true,
-      "detail": "{\"k\":1.5,\"b\":0.285,\"J\":0.023116800624999975,\"dk\":0.0000025639999998883224,\"db\":-0.21501999999999982,\"n\":40,\"shownJ\":\"0.02316\",\"shownSse\":\"1.853\",\"shownMse\":\"0.04633\",\"shownDk\":\"-7.31e-7\",\"shownDb\":\"-0.215\",\"shownStep\":\"(+0.000, +0.022)\",\"alpha\":0.1}"
+      "detail": "{\"k\":1.5,\"b\":0.306,\"J\":0.018821880624999992,\"dk\":0.000002563999999941058,\"db\":-0.19401999999999991,\"n\":40,\"shownJ\":\"0.01876\",\"shownSse\":\"1.501\",\"shownMse\":\"0.03753\",\"shownDk\":\"-9.06e-8\",\"shownDb\":\"-0.194\",\"shownStep\":\"(+0.000, +0.019)\",\"alpha\":0.1}"
     },
     {
       "name": "键盘 5 → 切到 step-5 并套用 clean/0.23",
@@ -109,7 +109,7 @@
     {
       "name": "键盘空格 → 暂停（step-5 自动播放后）",
       "ok": true,
-      "detail": "{\"pill\":\"⏸ 已暂停\",\"iter\":\"4\"}"
+      "detail": "{\"pill\":\"⏸ 已暂停\",\"iter\":\"5\"}"
     },
     {
       "name": "键盘 1 → 回到 step-1（clean/0.10，k=b=0）",
@@ -129,7 +129,7 @@
     {
       "name": "键盘空格 → 开始下降",
       "ok": true,
-      "detail": "{\"pill\":\"下降中\",\"iter\":\"3\"}"
+      "detail": "{\"pill\":\"下降中\",\"iter\":\"4\"}"
     },
     {
       "name": "键盘 R → 重置到起点（迭代 0、k=b=0）",
@@ -204,7 +204,7 @@
     {
       "name": "1280×800 双图 1:1 并排、顶对齐、等高",
       "ok": true,
-      "detail": "{\"data\":[614,414.03125,188.96875],\"param\":[614,414.03125,188.96875]}"
+      "detail": "{\"data\":[614,390.03125,212.96875],\"param\":[614,390.03125,212.96875]}"
     },
     {
       "name": "1280×800 读数带在双图下方、控制条在读数带下方",
@@ -219,7 +219,7 @@
     {
       "name": "1280×800 双图画布按逻辑比例 contain、无拉伸",
       "ok": true,
-      "detail": "{\"data\":[588,329],\"param\":[407,342]}"
+      "detail": "{\"data\":[569,318],\"param\":[379,318]}"
     },
     {
       "name": "1280×800 缩略图不显示 L(k) 截面",
@@ -239,7 +239,7 @@
     {
       "name": "1440×900 双图 1:1 并排、顶对齐、等高",
       "ok": true,
-      "detail": "{\"data\":[694,514.03125,188.96875],\"param\":[694,514.03125,188.96875]}"
+      "detail": "{\"data\":[694,508.03125,194.96875],\"param\":[694,508.03125,194.96875]}"
     },
     {
       "name": "1440×900 读数带在双图下方、控制条在读数带下方",
@@ -254,7 +254,7 @@
     {
       "name": "1440×900 双图画布按逻辑比例 contain、无拉伸",
       "ok": true,
-      "detail": "{\"data\":[668,373],\"param\":[527,442]}"
+      "detail": "{\"data\":[668,373],\"param\":[519,436]}"
     },
     {
       "name": "1440×900 缩略图不显示 L(k) 截面",
@@ -274,7 +274,7 @@
     {
       "name": "1920×1080 双图 1:1 并排、顶对齐、等高",
       "ok": true,
-      "detail": "{\"data\":[724,694.03125,188.96875],\"param\":[724,694.03125,188.96875]}"
+      "detail": "{\"data\":[724,688.03125,194.96875],\"param\":[724,688.03125,194.96875]}"
     },
     {
       "name": "1920×1080 读数带在双图下方、控制条在读数带下方",
@@ -309,7 +309,7 @@
     {
       "name": "1024×768 双图 1:1 并排、顶对齐、等高",
       "ok": true,
-      "detail": "{\"data\":[486,406.296875,165.703125],\"param\":[486,406.296875,165.703125]}"
+      "detail": "{\"data\":[486,382.296875,189.703125],\"param\":[486,382.296875,189.703125]}"
     },
     {
       "name": "1024×768 读数带在双图下方、控制条在读数带下方",
@@ -324,7 +324,7 @@
     {
       "name": "1024×768 双图画布按逻辑比例 contain、无拉伸",
       "ok": true,
-      "detail": "{\"data\":[460,257],\"param\":[398,334]}"
+      "detail": "{\"data\":[460,257],\"param\":[369,310]}"
     },
     {
       "name": "1024×768 缩略图不显示 L(k) 截面",
@@ -354,12 +354,12 @@
     {
       "name": "1280×800 双图卡内画布高度 ≥ 300px",
       "ok": true,
-      "detail": "{\"data\":329,\"param\":342}"
+      "detail": "{\"data\":318,\"param\":318}"
     },
     {
       "name": "dpr=2 时画布 backing store = CSS 尺寸 ×2",
       "ok": true,
-      "detail": "{\"backing\":[1176,658],\"css\":[588,329],\"dpr\":2}"
+      "detail": "{\"backing\":[1138,636],\"css\":[569,318],\"dpr\":2}"
     },
     {
       "name": "放大按钮 → 数据空间放大层：卡片全屏、遮罩显示、dialog 语义、背景 inert",
@@ -419,7 +419,7 @@
     {
       "name": "缩略图拖拽仍可用，拖后紧接双击不会误触发放大",
       "ok": true,
-      "detail": "{\"dragBefore\":{\"k\":\"0.000\",\"b\":\"0.000\",\"alpha\":\"0.1000\",\"iter\":\"0\",\"dataset\":\"clean\"},\"dragGuard\":{\"zoomed\":false,\"bodyClass\":false,\"k\":\"0.602\"}}"
+      "detail": "{\"dragBefore\":{\"k\":\"0.000\",\"b\":\"0.000\",\"alpha\":\"0.1000\",\"iter\":\"0\",\"dataset\":\"clean\"},\"dragGuard\":{\"zoomed\":false,\"bodyClass\":false,\"k\":\"0.646\"}}"
     },
     {
       "name": "二维：两图并排、读数带与控制条位于其下",
@@ -512,9 +512,84 @@
       "detail": ""
     },
     {
+      "name": "主页面默认黑夜：主题 API 就绪、选中「黑夜」、双画布为深色底",
+      "ok": true,
+      "detail": "{\"theme\":\"night\",\"api\":\"night\",\"pressed\":[\"theme-night\"],\"bgVar\":\"#0A0F16\",\"textVar\":\"#E8EEF5\",\"data\":{\"dark\":173579,\"light\":0,\"w\":668,\"h\":373},\"param\":{\"dark\":81237,\"light\":16,\"w\":519,\"h\":436}}"
+    },
+    {
+      "name": "黑夜演示文字：高亮正文 13px / 500、实心琥珀标签、可换行完整显示、暖色强调带",
+      "ok": true,
+      "detail": "{\"demo\":{\"color\":\"rgb(232, 238, 245)\",\"weight\":\"500\",\"size\":\"13px\",\"lineHeight\":\"19.5px\",\"whiteSpace\":\"normal\",\"overflow\":\"visible\",\"text\":\"先不急着找最好的线。随便给一组 (k, b)，每个点的残差就是真实值减预测值：e = y − ŷ。残差有大小也有正负。把它们平方后相加，就得到一个数，表示这条线有多差；数越小，线越贴合。\",\"rectH\":20,\"clientH\":20,\"scrollH\":20},\"tag\":{\"color\":\"rgb(22, 18, 10)\",\"bg\":\"rgb(255, 183, 77)\",\"border\":\"rgb(255, 183, 77)\"},\"banner\":{\"bg\":\"linear-gradient(90deg, rgba(255, 183, 77, 0.14), rgba(255, 183, 77, 0.043) 58%, rgba(255, 183, 77, 0.016))\",\"borderLeft\":\"rgb(255, 183, 77)\",\"borderTop\":\"rgba(255, 183, 77, 0.25)\",\"shadow\":\"rgba(255, 255, 255, 0.043) 0px 1px 0px 0px inset\"}}"
+    },
+    {
+      "name": "切换白天：全页浅色 token / 卡片 / 双画布换色，选中「白天」并记忆",
+      "ok": true,
+      "detail": "{\"theme\":\"day\",\"api\":\"day\",\"stored\":\"day\",\"pressed\":[\"theme-day\"],\"bgVar\":\"#EEF3F8\",\"textVar\":\"#0F172A\",\"bodyBg\":\"rgb(238, 243, 248)\",\"cardBg\":\"linear-gradient(rgba(255, 255, 255, 0.96) 0%, rgba(247, 250, 253, 0.98) 100%)\",\"data\":{\"dark\":58,\"light\":171524,\"w\":668,\"h\":373},\"param\":{\"dark\":65,\"light\":80768,\"w\":519,\"h\":436}}"
+    },
+    {
+      "name": "白天演示文字：同样高对比深色正文 + 深琥珀标签，强调带保持且完整显示",
+      "ok": true,
+      "detail": "{\"demo\":{\"color\":\"rgb(15, 23, 42)\",\"weight\":\"500\",\"size\":\"13px\",\"lineHeight\":\"19.5px\",\"whiteSpace\":\"normal\",\"overflow\":\"visible\",\"text\":\"先不急着找最好的线。随便给一组 (k, b)，每个点的残差就是真实值减预测值：e = y − ŷ。残差有大小也有正负。把它们平方后相加，就得到一个数，表示这条线有多差；数越小，线越贴合。\",\"rectH\":20,\"clientH\":20,\"scrollH\":20},\"tag\":{\"color\":\"rgb(255, 248, 237)\",\"bg\":\"rgb(180, 83, 9)\",\"border\":\"rgb(146, 64, 14)\"},\"banner\":{\"bg\":\"linear-gradient(90deg, rgba(245, 158, 11, 0.19), rgba(245, 158, 11, 0.067) 58%, rgba(255, 255, 255, 0.42))\",\"borderLeft\":\"rgb(217, 119, 6)\",\"borderTop\":\"rgba(180, 83, 9, 0.3)\",\"shadow\":\"rgba(255, 255, 255, 0.85) 0px 1px 0px 0px inset, rgba(180, 83, 9, 0.45) 0px 6px 16px -14px\"}}"
+    },
+    {
+      "name": "白天「有坑的曲面」：弹层与画布均为浅色，保留紫色语义强调",
+      "ok": true,
+      "detail": "{\"open\":true,\"light\":70415,\"bg\":\"linear-gradient(150deg, rgba(109, 40, 217, 0.086), rgba(109, 40, 217, 0) 42%), linear-gradient(rgba(250, 248, 255, 0.984), rgba(255, 255, 255, 0.996))\",\"color\":\"rgb(15, 23, 42)\"}"
+    },
+    {
+      "name": "白天放大演示层：数据图、L(k) 截面与放大卡片全部为浅色",
+      "ok": true,
+      "detail": "{\"zoomed\":true,\"dataLight\":440069,\"sliceLight\":72291,\"bg\":\"linear-gradient(rgb(255, 255, 255), rgb(241, 246, 251))\"}"
+    },
+    {
+      "name": "白天三维粒子实验：浅色观察舱 + 深灰蓝网格 + 琥珀粒子，画布色板已切换",
+      "ok": true,
+      "detail": "{\"theme\":\"day\",\"stageBg\":\"rgb(248, 250, 252)\",\"controlsBg\":\"linear-gradient(rgba(255, 255, 255, 0.96) 0%, rgba(247, 250, 253, 0.98) 100%)\",\"aria\":\"深灰蓝扁圆网格与琥珀色粒子的三维损失曲面\",\"ink\":19638,\"amber\":167,\"white\":16035,\"round\":\"迭代 0\"}"
+    },
+    {
+      "name": "三维视图内切回黑夜：立即重绘为白色网格 + 黄色粒子，不切视图、不重置迭代",
+      "ok": true,
+      "detail": "{\"theme\":\"night\",\"stageBg\":\"rgb(16, 22, 32)\",\"controlsBg\":\"linear-gradient(rgba(22, 32, 44, 0.78) 0%, rgba(17, 24, 35, 0.94) 100%)\",\"aria\":\"白色扁圆网格与黄色粒子的三维损失曲面\",\"ink\":15820,\"amber\":129,\"white\":20688,\"round\":\"迭代 0\"}"
+    },
+    {
+      "name": "三维视图内再次切到白天：网格缓存失效并重绘，日夜双向切换稳定",
+      "ok": true,
+      "detail": "{\"theme\":\"day\",\"stageBg\":\"rgb(248, 250, 252)\",\"controlsBg\":\"linear-gradient(rgba(255, 255, 255, 0.96) 0%, rgba(247, 250, 253, 0.98) 100%)\",\"aria\":\"深灰蓝扁圆网格与琥珀色粒子的三维损失曲面\",\"ink\":19638,\"amber\":167,\"white\":16023,\"round\":\"迭代 0\"}"
+    },
+    {
+      "name": "刷新后直接恢复白天模式并记住选择，双画布仍为浅色且无黑夜闪烁残留",
+      "ok": true,
+      "detail": "{\"theme\":\"day\",\"stored\":\"day\",\"pressed\":[\"theme-day\"],\"data\":{\"dark\":58,\"light\":171524,\"w\":668,\"h\":373},\"param\":{\"dark\":65,\"light\":80768,\"w\":519,\"h\":436}}"
+    },
+    {
+      "name": "恢复白天后演示文字仍保持突出样式",
+      "ok": true,
+      "detail": "{\"demo\":{\"color\":\"rgb(15, 23, 42)\",\"weight\":\"500\",\"size\":\"13px\",\"lineHeight\":\"19.5px\",\"whiteSpace\":\"normal\",\"overflow\":\"visible\",\"text\":\"先不急着找最好的线。随便给一组 (k, b)，每个点的残差就是真实值减预测值：e = y − ŷ。残差有大小也有正负。把它们平方后相加，就得到一个数，表示这条线有多差；数越小，线越贴合。\",\"rectH\":20,\"clientH\":20,\"scrollH\":20},\"tag\":{\"color\":\"rgb(255, 248, 237)\",\"bg\":\"rgb(180, 83, 9)\",\"border\":\"rgb(146, 64, 14)\"}}"
+    },
+    {
+      "name": "白天打开设置：主页面仍为白天，深色玻璃面板独立保留自己的配色与浅色正文",
+      "ok": true,
+      "detail": "{\"page\":\"day\",\"open\":true,\"textVar\":\"#E8EEF5\",\"ledeColor\":\"rgb(169, 183, 198)\",\"shellBg\":\"rgba(12, 18, 26, 0.72)\",\"blur\":\"blur(8.6px) saturate(1.37)\",\"glassTheme\":\"abyss\",\"glassName\":\"深海蓝\"}"
+    },
+    {
+      "name": "主页面主题与玻璃配色互不覆盖：白天切玻璃为琥珀金，主页面仍保持白天",
+      "ok": true,
+      "detail": "{\"page\":\"day\",\"pageStored\":\"day\",\"glass\":\"amber\",\"glassStored\":\"amber\"}"
+    },
+    {
+      "name": "非法主题记忆安全回退黑夜，不抛错、不影响 API",
+      "ok": true,
+      "detail": "{\"theme\":\"night\",\"api\":\"night\",\"pressed\":[\"theme-night\"],\"dataDark\":173579}"
+    },
+    {
+      "name": "390px 白天模式：无横向溢出，高亮演示文字自动多行完整可读",
+      "ok": true,
+      "detail": "{\"theme\":\"day\",\"overflowX\":0,\"textColor\":\"rgb(15, 23, 42)\",\"weight\":\"500\",\"size\":\"13px\",\"whiteSpace\":\"normal\",\"textH\":137,\"bannerLeft\":33,\"bannerRight\":357,\"viewport\":390,\"clipped\":false,\"fullText\":true}"
+    },
+    {
       "name": "离线可开：所有请求都是本地 file://（除视频链接无外部依赖）",
       "ok": true,
-      "detail": "{\"total\":18,\"remote\":[]}"
+      "detail": "{\"total\":55,\"remote\":[]}"
     },
     {
       "name": "无资源加载失败",
@@ -529,10 +604,47 @@
     {
       "name": "本地请求数 ≥ 11（html + css + 10 个脚本）",
       "ok": true,
-      "detail": "18"
+      "detail": "55"
     }
   ],
   "requests": [
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/index.html",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/styles.css",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/particles.css",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/kernel.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/presets.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/format.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/canvas.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/nonconvex.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/dataView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/paramView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/sliceView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/nonconvexView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/projection.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/particleModel.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/particlePage.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/settingsContent.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/settings.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/app.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/index.html",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/styles.css",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/particles.css",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/kernel.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/presets.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/format.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/canvas.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/nonconvex.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/dataView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/paramView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/sliceView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/nonconvexView.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/projection.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/particleModel.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/particlePage.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/settingsContent.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/ui/settings.js",
+    "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/app.js",
+    "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGAAAABgCAYAAADimHc4AAAQAElEQVR4ATTdBZRVVdsH8Gdvu1uxsAsbC3swELHGxh5M7LERCxM7sHuwuzvHbsHA7m6xsDnu33bdb61Z98695+z9xD+efQa/Nw8fPrxZYoklmnnmmadZZZVVmk022aTp7Oxsnn/++WbiiSduzjzzzObBBx9sjjvuuGb8+PHNnHPO2Rx77LHNzTff3Hz11VdNe3t78+yzzzaff/55s+GGGzajR49uzj///LrWzDPPXK+bYYYZmieeeKLp7u5uFlpooaZfv37N22+/3fTs2bO54oor6u8///xz88gjjzR33HFHs8suuzSjRo1qtt5666ZPnz7N4Ycf3my22WbNv//+W39GjBjRHHTQQc0999xT99xyyy2bb775pplsssmaQw45pMY0cuTIZujQoc1iiy3WXH755c2CCy7YvPXWW81yyy1X79ttt91q3j/++GNzxBFHNJdcckkzZMiQ5qijjmquueaaZumll25OOeWUmvvKK6/c/P33381TTz3VLL744k1XV1etg/Xl5N4tttii3vPOO+80s802W3P77bc3CyywQKMGDz30UPPoo4/WON59991mn332aT744IOmR48eTS43xHbbbRfTTTddTD755FEKFV988UWceOKJsccee0RJMqaeeupYf/314+67745SjDj44INj7733jpJM7LTTTmGNY445Jkrysfrqq0cpZmyzzTZRmhX9+/ePEkCcfvrpURoRr7/+epTA4tNPP41evXrFP//8E5NMMklcd911McUUU9RrzjnnnHjjjTfitNNOiwKCmGuuuWLhhReu8Vx22WWx4oorRs45Bg4cGBdeeGH07ds31lhjjTjyyCPjxhtvjDXXXDN++umnurdrfF8AFaVwcd9990VpRNx6660xbNiwmHbaaaMAol7/7bffxqabbhqvvfZaFJDFWmutVdc866yzYqKJJqp7ynX48OFx55131lqpmzosu+yy8cILL8Tyyy8fhx12WI2hgDFK8+P999+PddZZp343cuTIKKCotbzqqqsi9+7dO0466aTYfffd448//ohBgwbFyy+/HM8991xIVvE23njj+PDDD2tCrp1yyiljtdVWiwknnDA+++yzKOyJV155JW644YZ4+OGH48knn6wFL12P+++/vzataZooaI/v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",
     "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/index.html",
     "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/styles.css",
     "file:///C:/Users/ASUS/Documents/deepseek-harness/default-workspace/linreg-gd-lab/src/particles.css",

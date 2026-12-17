@@ -9,6 +9,70 @@ var LG_CANVAS = (function () {
   'use strict';
 
   /**
+   * 夜间是默认画布色板；白天只切换 CSS 变量，不改变任何数值或几何。
+   * 缓存的键是 data-page-theme，切换主题后下一次绘制自动换新色板。
+   */
+  var paletteCache = { key: null, values: null };
+
+  function palette() {
+    var root = typeof document !== 'undefined' ? document.documentElement : null;
+    var key = root && root.getAttribute && root.getAttribute('data-page-theme') === 'day' ? 'day' : 'night';
+    if (paletteCache.key === key && paletteCache.values) return paletteCache.values;
+    var cs = null;
+    try {
+      if (root && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        cs = window.getComputedStyle(root);
+      }
+    } catch (err) { cs = null; }
+    function read(name, fallback) {
+      if (!cs) return fallback;
+      var value = cs.getPropertyValue(name);
+      return value && value.trim() ? value.trim() : fallback;
+    }
+    var values = {
+      theme: key,
+      chartBg: read('--bg-chart', '#0E1520'),
+      grid: read('--chart-grid', '#1B2633'),
+      axis: read('--chart-axis', '#2C3A49'),
+      text1: read('--text-1', '#E8EEF5'),
+      text2: read('--text-2', '#A9B7C6'),
+      text3: read('--text-3', '#8B99A9'),
+      data: read('--data', '#4DD0E1'),
+      dataBright: read('--data-bright', '#67E8F9'),
+      dataMid: read('--chart-data-mid', '#2DD4BF'),
+      param: read('--param', '#FFB74D'),
+      loss: read('--loss', '#A78BFA'),
+      warn: read('--warn', '#FBBF24'),
+      down: read('--chart-down', '#5EEAD4'),
+      danger: read('--danger', '#F87171'),
+      grad: read('--grad', '#F97316'),
+      stepArrow: read('--step-arrow', '#34D399'),
+      trail: read('--trail', '#38BDF8'),
+      optimum: read('--optimum', '#22D3A6'),
+      haloRgb: read('--chart-halo-rgb', '10,15,22'),
+      ring: read('--chart-ring', '#0A0F16'),
+      ringSoft: read('--chart-ring-soft', '#0A1019'),
+      tangent: read('--chart-tangent', '#FB923C'),
+      contourLabel: read('--chart-contour-label', '#C7D2FE'),
+      neutral: read('--chart-neutral', '#CBD5E1'),
+      strong: read('--chart-strong', '#FFFFFF'),
+      particleGrid: read('--p-mesh-grid', '#2A3B52'),
+      particleMeshRgb: read('--p-mesh-rgb', '255,255,255'),
+      axisK: read('--p-axis-k', '#83B9F8'),
+      axisB: read('--p-axis-b', '#71CEBA'),
+      axisJ: read('--p-axis-j', '#C8AAF9'),
+      stageBg: read('--p-stage-bg', '#101620'),
+      particleTrailRgb: read('--p-trail-rgb', '255,214,84'),
+      particleHotRgb: read('--p-hot-rgb', '255,226,110'),
+      particleHot: read('--p-hot', '#ffe27a'),
+      particleGlowRgb: read('--p-glow-rgb', '255,214,54'),
+      particleRing: read('--p-ring', '#17120a'),
+    };
+    paletteCache = { key: key, values: values };
+    return values;
+  }
+
+  /**
    * 准备画布：按 CSS 尺寸 × dpr 设置 backing store，并把变换设成「逻辑坐标 → 设备像素」。
    *
    * @param {HTMLCanvasElement} canvas 画布。
@@ -108,7 +172,7 @@ var LG_CANVAS = (function () {
       ctx.strokeStyle = o.stroke;
       ctx.strokeText(str, x, y);
     }
-    ctx.fillStyle = o.color || '#8B99A9';
+    ctx.fillStyle = o.color || palette().text3;
     ctx.fillText(str, x, y);
     ctx.restore();
   }
@@ -120,6 +184,7 @@ var LG_CANVAS = (function () {
     arrow: arrow,
     hexToRgba: hexToRgba,
     text: text,
+    palette: palette,
   };
 })();
 

@@ -12,6 +12,7 @@
  * 1) 初始隐藏；点 #open-settings 打开，焦点在关闭按钮，背景 .app inert，body.settings-open，aria-expanded=true；
  * 2) 玻璃清晰度：0 / 64 / 100 三档写出的 CSS 变量与预设同步，输出文本同步；
  * 3) 预设按钮、刷新后 localStorage 记忆；
+ * 3c) 五套玻璃配色：切换底衬 / 光晕 / 强调色，保留背景模糊与噪点，刷新后仍记住；
  * 4) 打开时主演示暂停；Esc 关闭并把焦点还给触发按钮；点遮罩也能关；
  * 5) 三节内容 / 目录 / 公式 / 条目齐全；#settings 哈希可直接打开；
  * 6) 1280 与 390 宽度无横向滚动，截图落 tests/artifacts/；
@@ -233,10 +234,26 @@ async function main() {
       goButtons: q('settings-content').querySelectorAll('.settings-point-go').length,
       labPoints: q('settings-sec-how-this-lab').querySelectorAll('.settings-point-label').length,
       swatches: document.querySelectorAll('.settings-preset-swatch').length,
+      themeButtons: document.querySelectorAll('.settings-theme').length,
+      themeSwatches: document.querySelectorAll('.settings-theme-swatch').length,
       endLabels: [...document.querySelectorAll('.settings-end')].map((el) => el.textContent.trim()).join('/'),
       ticks: document.querySelectorAll('.settings-ticks span').length,
       footer: q('settings-shell').querySelector('.settings-foot').textContent.replace(/\\s+/g, ' ').trim(),
       grain: getComputedStyle(q('settings-view')).getPropertyValue('--glass-grain').trim().slice(0, 22),
+      adjustExpanded: q('glass-adjust-toggle').getAttribute('aria-expanded'),
+      adjustPanelHidden: q('glass-adjust-panel').hidden,
+      adjustOpenClass: q('glass-adjust').classList.contains('is-open'),
+      adjustAction: q('glass-adjust-action').textContent.trim(),
+      adjustSummary: q('glass-adjust-clarity').textContent.trim(),
+      adjustThemeSummary: q('glass-adjust-theme').textContent.trim(),
+      adjustToggleTitle: q('glass-adjust-title').textContent.trim(),
+      adjustToggleHeight: Math.round(q('glass-adjust-toggle').getBoundingClientRect().height),
+      bodyHeight: Math.round(document.querySelector('.settings-body').getBoundingClientRect().height),
+      firstSectionVisible: (() => {
+        const br = document.querySelector('.settings-body').getBoundingClientRect();
+        const sr = q('settings-sec-linear-regression').getBoundingClientRect();
+        return Math.round(Math.max(0, Math.min(br.bottom, sr.bottom) - Math.max(br.top, sr.top)));
+      })(),
     };
   })()`);
   await sleep(200);
@@ -258,12 +275,60 @@ async function main() {
   check('清晰度控件细节：两端标识 / 刻度 / 预设色块',
     opened.endLabels === '磨砂/通透' && opened.ticks === 3 && opened.swatches === 3,
     `${opened.endLabels} ticks=${opened.ticks} swatches=${opened.swatches}`);
+  check('玻璃配色控件：5 套配色按钮与 5 颗玻璃色预览珠',
+    opened.themeButtons === 5 && opened.themeSwatches === 5,
+    `buttons=${opened.themeButtons} swatches=${opened.themeSwatches}`);
   check('底栏是快捷键提示', /Esc/.test(opened.footer) && /跳到对应章节/.test(opened.footer) && /调清晰度/.test(opened.footer),
     opened.footer);
   check('细噪点已生成（data URL）', opened.grain.startsWith('url("data:image/png'), opened.grain);
   check('打开时读屏播报', /设置/.test(liveText), liveText);
+  check('玻璃调节区默认收起：摘要条显示当前清晰度与配色，两个调节控件初始不可见',
+    opened.adjustExpanded === 'false' && opened.adjustPanelHidden === true && opened.adjustOpenClass === false &&
+    opened.adjustAction === '展开调节' && opened.adjustToggleTitle === '玻璃外观' &&
+    opened.adjustSummary === '清晰度 64% · 标准玻璃' && opened.adjustThemeSummary === '配色 深海蓝' &&
+    opened.adjustToggleHeight >= 44 && opened.adjustToggleHeight <= 72,
+    JSON.stringify({ expanded: opened.adjustExpanded, hidden: opened.adjustPanelHidden, action: opened.adjustAction, summary: opened.adjustSummary, theme: opened.adjustThemeSummary, toggleH: opened.adjustToggleHeight }));
+  check('默认收起让出空间：介绍区高度充足，第一节讲解在可视区内露出主体',
+    opened.bodyHeight >= 440 && opened.firstSectionVisible >= 400,
+    JSON.stringify({ bodyHeight: opened.bodyHeight, firstSectionVisible: opened.firstSectionVisible }));
 
   await screenshot('open-1280.png');
+
+  /* 1b. 点摘要条展开：清晰度 / 配色可见，可再次收起 */
+  const expanded = await evaluate(`(() => {
+    const toggle = document.getElementById('glass-adjust-toggle');
+    toggle.focus();
+    toggle.click();
+    const q = (id) => document.getElementById(id);
+    const body = document.querySelector('.settings-body');
+    const panel = q('glass-adjust-panel');
+    return {
+      expanded: toggle.getAttribute('aria-expanded'),
+      panelHidden: panel.hidden,
+      openClass: q('glass-adjust').classList.contains('is-open'),
+      action: q('glass-adjust-action').textContent.trim(),
+      panelHeight: Math.round(panel.getBoundingClientRect().height),
+      bodyHeight: Math.round(body.getBoundingClientRect().height),
+      sliderVisible: q('glass-clarity').getClientRects().length > 0,
+      themesVisible: q('glass-themes').getClientRects().length > 0,
+      focusKept: document.activeElement && document.activeElement.id,
+      summaryStillValid: q('glass-adjust-clarity').textContent.trim() === '清晰度 64% · 标准玻璃' && q('glass-adjust-theme').textContent.trim() === '配色 深海蓝',
+    };
+  })()`);
+  await sleep(240);
+  const expandedLive = await evaluate(`document.getElementById('live-region').textContent.trim()`);
+  check('点摘要条展开：aria-expanded=true、面板可见、清晰度与配色两组控件都可操作',
+    expanded.expanded === 'true' && expanded.panelHidden === false && expanded.openClass === true &&
+    expanded.action === '收起调节' && expanded.panelHeight >= 180 && expanded.sliderVisible && expanded.themesVisible &&
+    expanded.focusKept === 'glass-adjust-toggle' && expanded.summaryStillValid,
+    JSON.stringify(expanded));
+  check('展开调节时介绍区让位（正文区变矮），读屏播报展开状态',
+    expanded.bodyHeight < opened.bodyHeight - 80 && /已展开玻璃外观调节/.test(expandedLive),
+    JSON.stringify({ collapsedBody: opened.bodyHeight, expandedBody: expanded.bodyHeight, live: expandedLive }));
+  // 清除测试里手动 focus() 留下的键盘焦点环，让截图只展示真实鼠标点按后的视觉。
+  await evaluate(`document.getElementById('glass-adjust-toggle').blur()`);
+  await sleep(80);
+  await screenshot('expanded-1280.png');
 
   /* 2. 清晰度映射 + 预设 */
   async function setClarity(value) {
@@ -324,7 +389,100 @@ async function main() {
   check('点「磨砂」预设 → 18% 且变量更新',
     preset.value === '18' && preset.blur !== '0px' && preset.pressed === 'true', JSON.stringify(preset));
 
-  /* 3. 刷新后记住清晰度 */
+  /* 3a. 玻璃配色：换色时玻璃仍保留模糊 / 通透 / 噪点；五套配色逐一验证 */
+  const expectedThemes = {
+    abyss: { label: '深海蓝', surface: '12, 18, 26', scrim: '9, 14, 20', accent: '#4DD0E1', bright: '#67E8F9', glowA: '77, 208, 225', glowB: '167, 139, 250' },
+    mint: { label: '薄荷绿', surface: '9, 25, 23', scrim: '5, 17, 16', accent: '#5EEAD4', bright: '#99F6E4', glowA: '52, 211, 153', glowB: '45, 212, 191' },
+    violet: { label: '暮光紫', surface: '20, 14, 34', scrim: '13, 9, 25', accent: '#C4B5FD', bright: '#DDD6FE', glowA: '167, 139, 250', glowB: '232, 121, 249' },
+    rose: { label: '玫瑰粉', surface: '30, 15, 24', scrim: '21, 10, 17', accent: '#FDA4AF', bright: '#FECDD3', glowA: '251, 113, 133', glowB: '255, 146, 110' },
+    amber: { label: '琥珀金', surface: '27, 20, 11', scrim: '18, 13, 7', accent: '#FCD34D', bright: '#FEF08A', glowA: '251, 191, 36', glowB: '249, 115, 22' },
+  };
+  const readThemeState = () => evaluate(`(() => {
+    const view = document.getElementById('settings-view');
+    const cs = getComputedStyle(view);
+    const shell = getComputedStyle(document.getElementById('settings-shell'));
+    return {
+      theme: view.getAttribute('data-glass-theme'),
+      surface: cs.getPropertyValue('--glass-surface-rgb').trim(),
+      scrim: cs.getPropertyValue('--glass-scrim-rgb').trim(),
+      accent: cs.getPropertyValue('--glass-accent').trim(),
+      bright: cs.getPropertyValue('--glass-accent-bright').trim(),
+      glowA: cs.getPropertyValue('--glass-glow-a-rgb').trim(),
+      glowB: cs.getPropertyValue('--glass-glow-b-rgb').trim(),
+      name: document.getElementById('glass-theme-name').textContent.trim(),
+      pressed: [...document.querySelectorAll('.settings-theme')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.id),
+      stored: localStorage.getItem('lg.glassTheme.v1'),
+      shellBg: shell.backgroundColor,
+      blur: shell.backdropFilter || shell.webkitBackdropFilter || '',
+      grain: cs.getPropertyValue('--glass-grain').trim().slice(0, 26),
+    };
+  })()`);
+  await evaluate(`window.LGUI.settings.setClarity(64)`);
+  await sleep(300);
+  const defaultGlass = await readThemeState();
+  check('玻璃配色默认「深海蓝」：旧观感与可读底衬保持默认',
+    defaultGlass.theme === 'abyss' && defaultGlass.name === '深海蓝' && defaultGlass.surface === expectedThemes.abyss.surface &&
+    defaultGlass.pressed.join(',') === 'glass-theme-abyss' && defaultGlass.stored === null,
+    JSON.stringify(defaultGlass));
+  check('默认玻璃开启真实背景模糊并带运行时噪点',
+    /blur\(8\.6px\)/.test(defaultGlass.blur) && /saturate\(1\.37\)/.test(defaultGlass.blur) && defaultGlass.grain.startsWith('url("data:image/png'),
+    `blur=${defaultGlass.blur} grain=${defaultGlass.grain}`);
+
+  for (const [id, expected] of Object.entries(expectedThemes)) {
+    const click = await evaluate(`(() => {
+      const btn = document.getElementById('glass-theme-${id}');
+      btn.click();
+      return { id: btn.id };
+    })()`);
+    await sleep(320);
+    const state = await readThemeState();
+    await sleep(60);
+    const live = await evaluate(`document.getElementById('live-region').textContent.trim()`);
+    const ok = click.id === `glass-theme-${id}` && state.theme === id && state.name === expected.label &&
+      state.surface === expected.surface && state.scrim === expected.scrim && state.accent === expected.accent &&
+      state.bright === expected.bright && state.glowA === expected.glowA && state.glowB === expected.glowB &&
+      state.pressed.join(',') === `glass-theme-${id}` && state.stored === id && state.shellBg.startsWith(`rgba(${expected.surface},`) &&
+      state.blur === defaultGlass.blur && /blur\(8\.6px\)/.test(state.blur) && state.grain === defaultGlass.grain &&
+      live.includes(expected.label);
+    check(`玻璃配色「${expected.label}」：底衬 / 光晕 / 强调色生效，模糊与噪点保持，读屏播报同步`, ok,
+      JSON.stringify({ ...state, live, expected }));
+    await screenshot(`theme-${id}-1280.png`);
+    await sleep(240);
+  }
+
+  // 选一个非默认色、恢复 18% 清晰度，供下一步验证两个偏好互不覆盖、都能跨刷新保留。
+  await evaluate(`(() => {
+    document.getElementById('glass-theme-rose').click();
+    window.LGUI.settings.setClarity(18);
+  })()`);
+  await sleep(260);
+
+  const collapsedAgain = await evaluate(`(() => {
+    const toggle = document.getElementById('glass-adjust-toggle');
+    toggle.click();
+    const q = (id) => document.getElementById(id);
+    return {
+      expanded: toggle.getAttribute('aria-expanded'),
+      panelHidden: q('glass-adjust-panel').hidden,
+      openClass: q('glass-adjust').classList.contains('is-open'),
+      action: q('glass-adjust-action').textContent.trim(),
+      summary: q('glass-adjust-clarity').textContent.trim(),
+      themeSummary: q('glass-adjust-theme').textContent.trim(),
+      bodyHeight: Math.round(document.querySelector('.settings-body').getBoundingClientRect().height),
+      themeKept: q('settings-view').getAttribute('data-glass-theme'),
+    };
+  })()`);
+  await sleep(180);
+  const collapsedLive = await evaluate(`document.getElementById('live-region').textContent.trim()`);
+  check('调完再点摘要条收起：立即还回正文空间，摘要实时显示 18% 磨砂玻璃与玫瑰粉',
+    collapsedAgain.expanded === 'false' && collapsedAgain.panelHidden === true && collapsedAgain.openClass === false &&
+    collapsedAgain.action === '展开调节' && collapsedAgain.summary === '清晰度 18% · 磨砂玻璃' &&
+    collapsedAgain.themeSummary === '配色 玫瑰粉' && collapsedAgain.themeKept === 'rose' &&
+    Math.abs(collapsedAgain.bodyHeight - opened.bodyHeight) <= 10 && /已收起玻璃外观调节/.test(collapsedLive),
+    JSON.stringify({ ...collapsedAgain, live: collapsedLive }));
+  await screenshot('collapsed-after-adjust-1280.png');
+
+  /* 3. 刷新后记住清晰度与配色 */
   const reloaded = client.waitFor('Page.loadEventFired', 20000);
   await client.send('Page.reload', { ignoreCache: true });
   await reloaded;
@@ -333,8 +491,21 @@ async function main() {
     value: document.getElementById('glass-clarity').value,
     hidden: document.getElementById('settings-view').hidden,
     blur: getComputedStyle(document.getElementById('settings-view')).getPropertyValue('--glass-blur').trim(),
+    theme: document.getElementById('settings-view').getAttribute('data-glass-theme'),
+    name: document.getElementById('glass-theme-name').textContent.trim(),
+    accent: getComputedStyle(document.getElementById('settings-view')).getPropertyValue('--glass-accent-bright').trim(),
+    storedTheme: localStorage.getItem('lg.glassTheme.v1'),
+    pressed: [...document.querySelectorAll('.settings-theme')].filter((b) => b.getAttribute('aria-pressed') === 'true').map((b) => b.id),
+    adjustExpanded: document.getElementById('glass-adjust-toggle').getAttribute('aria-expanded'),
+    adjustPanelHidden: document.getElementById('glass-adjust-panel').hidden,
+    adjustSummary: document.getElementById('glass-adjust-clarity').textContent.trim(),
+    adjustThemeSummary: document.getElementById('glass-adjust-theme').textContent.trim(),
   }))()`);
-  check('刷新后记住清晰度 18%', persisted.value === '18' && persisted.blur !== '0px', JSON.stringify(persisted));
+  check('刷新后同时记住清晰度 18% 与玻璃配色「玫瑰粉」',
+    persisted.value === '18' && persisted.blur !== '0px' && persisted.theme === 'rose' && persisted.name === '玫瑰粉' &&
+    persisted.accent === expectedThemes.rose.bright && persisted.storedTheme === 'rose' && persisted.pressed.join(',') === 'glass-theme-rose' &&
+    persisted.adjustSummary === '清晰度 18% · 磨砂玻璃' && persisted.adjustThemeSummary === '配色 玫瑰粉',
+    JSON.stringify(persisted));
 
   /* 3b. 「恢复默认」 */
   const reset = await evaluate(`(() => {
@@ -347,10 +518,17 @@ async function main() {
       value: document.getElementById('glass-clarity').value,
       disabledAfter: btn.disabled,
       tier: document.getElementById('glass-clarity-tier').textContent.trim(),
+      themeKept: document.getElementById('settings-view').getAttribute('data-glass-theme'),
+      summary: document.getElementById('glass-adjust-clarity').textContent.trim(),
+      themeSummary: document.getElementById('glass-adjust-theme').textContent.trim(),
+      collapsedAfter: document.getElementById('glass-adjust-toggle').getAttribute('aria-expanded') === 'false' && document.getElementById('glass-adjust-panel').hidden,
     };
   })()`);
-  check('「恢复默认」回到 64% 并在默认档禁用',
-    reset.enabled && reset.value === '64' && reset.disabledAfter && reset.tier === '标准', JSON.stringify(reset));
+  check('刷新后调节区复位为收起；清晰度「恢复默认」回到 64% 并同步摘要，不误改玻璃配色',
+    persisted.adjustExpanded === 'false' && persisted.adjustPanelHidden === true &&
+    reset.enabled && reset.value === '64' && reset.disabledAfter && reset.tier === '标准' && reset.themeKept === 'rose' &&
+    reset.summary === '清晰度 64% · 标准玻璃' && reset.themeSummary === '配色 玫瑰粉' && reset.collapsedAfter,
+    JSON.stringify({ persistedExpand: persisted.adjustExpanded, persistedPanelHidden: persisted.adjustPanelHidden, ...reset }));
 
   /* 4. Esc 关闭（120ms 淡出），焦点归还 */
   await evaluate(`document.getElementById('open-settings').click()`);
@@ -495,6 +673,68 @@ async function main() {
     mobile.sectionRect.r <= mobile.bodyRect.r + 1,
     JSON.stringify({ bodyOverflow: mobile.bodyOverflow, contentOverflow: mobile.contentOverflow, bodyScroll: mobile.bodyScroll, section: mobile.sectionRect, body: mobile.bodyRect }));
   await screenshot('open-390.png');
+
+  /* 7a. 390 宽：摘要条不挤爆顶栏或正文；展开后所有控件仍不横向溢出。 */
+  const mobileCollapsed = await evaluate(`(() => {
+    const toggle = document.getElementById('glass-adjust-toggle');
+    const tr = toggle.getBoundingClientRect();
+    const copy = toggle.querySelector('.settings-glass-toggle-copy').getBoundingClientRect();
+    const action = toggle.querySelector('.settings-glass-toggle-action').getBoundingClientRect();
+    return {
+      expanded: toggle.getAttribute('aria-expanded'), panelHidden: document.getElementById('glass-adjust-panel').hidden,
+      toggleLeft: Math.round(tr.left), toggleRight: Math.round(tr.right), copyWidth: Math.round(copy.width), actionWidth: Math.round(action.width),
+      docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      summary: document.getElementById('glass-adjust-clarity').textContent.trim(),
+      themeSummary: document.getElementById('glass-adjust-theme').textContent.trim(),
+      title: document.getElementById('glass-adjust-title').textContent.trim(),
+    };
+  })()`);
+  check('390 宽收起态：摘要条在视口内、不横向溢出，清晰度与配色仍可辨认',
+    mobileCollapsed.expanded === 'false' && mobileCollapsed.panelHidden === true &&
+    mobileCollapsed.toggleLeft >= 0 && mobileCollapsed.toggleRight <= 374 && mobileCollapsed.copyWidth >= 140 &&
+    mobileCollapsed.actionWidth >= 50 && mobileCollapsed.docOverflow <= 1 &&
+    mobileCollapsed.summary === '清晰度 64% · 标准玻璃' && mobileCollapsed.themeSummary === '配色 玫瑰粉' && mobileCollapsed.title === '玻璃外观',
+    JSON.stringify(mobileCollapsed));
+
+  await evaluate(`document.getElementById('glass-adjust-toggle').click()`);
+  await sleep(320);
+  const mobileExpanded = await evaluate(`(() => {
+    const q = (id) => document.getElementById(id);
+    const shell = q('settings-shell').getBoundingClientRect();
+    const panel = q('glass-adjust-panel');
+    const pr = panel.getBoundingClientRect();
+    const themes = q('glass-themes');
+    const tr = themes.getBoundingClientRect();
+    const body = document.querySelector('.settings-body').getBoundingClientRect();
+    return {
+      expanded: q('glass-adjust-toggle').getAttribute('aria-expanded'), panelHidden: panel.hidden,
+      action: q('glass-adjust-action').textContent.trim(),
+      panelWidth: Math.round(pr.width), panelRight: Math.round(pr.right), shellRight: Math.round(shell.right),
+      panelOverflow: panel.scrollWidth - panel.clientWidth, themesOverflow: themes.scrollWidth - themes.clientWidth,
+      themesLeft: Math.round(tr.left), themesRight: Math.round(tr.right), panelLeft: Math.round(pr.left),
+      docOverflow: document.documentElement.scrollWidth - document.documentElement.clientWidth,
+      panelHeight: Math.round(pr.height), bodyHeight: Math.round(body.height),
+      sliderWidth: Math.round(q('glass-clarity').getBoundingClientRect().width),
+      themeCount: themes.querySelectorAll('.settings-theme').length,
+    };
+  })()`);
+  await screenshot('expanded-390.png');
+  check('390 宽展开态：清晰度滑杆与 5 套配色全部在面板内，无横向溢出，正文区仍可用',
+    mobileExpanded.expanded === 'true' && mobileExpanded.panelHidden === false && mobileExpanded.action === '收起调节' &&
+    mobileExpanded.panelRight <= mobileExpanded.shellRight + 1 && mobileExpanded.panelOverflow <= 1 && mobileExpanded.themesOverflow <= 1 &&
+    mobileExpanded.docOverflow <= 1 && mobileExpanded.themesLeft >= mobileExpanded.panelLeft - 1 && mobileExpanded.themesRight <= mobileExpanded.panelRight + 1 &&
+    mobileExpanded.panelHeight >= 240 && mobileExpanded.bodyHeight >= 80 && mobileExpanded.sliderWidth >= 150 && mobileExpanded.themeCount === 5,
+    JSON.stringify(mobileExpanded));
+  await evaluate(`document.getElementById('glass-adjust-toggle').click()`);
+  await sleep(260);
+  const mobileClosedAgain = await evaluate(`(() => ({
+    expanded: document.getElementById('glass-adjust-toggle').getAttribute('aria-expanded'),
+    panelHidden: document.getElementById('glass-adjust-panel').hidden,
+    bodyHeight: Math.round(document.querySelector('.settings-body').getBoundingClientRect().height),
+  }))()`);
+  check('390 宽再次收起：面板隐藏、介绍区高度恢复',
+    mobileClosedAgain.expanded === 'false' && mobileClosedAgain.panelHidden === true && mobileClosedAgain.bodyHeight > mobileExpanded.bodyHeight + 120,
+    JSON.stringify({ before: mobileExpanded.bodyHeight, after: mobileClosedAgain }));
   await client.send('Emulation.clearDeviceMetricsOverride');
 
   /* 7b. 900 宽：正文列保留可读行宽 */
@@ -522,8 +762,12 @@ async function main() {
   const hashed = await evaluate(`(() => ({
     hidden: document.getElementById('settings-view').hidden,
     expanded: document.getElementById('open-settings').getAttribute('aria-expanded'),
+    adjustExpanded: document.getElementById('glass-adjust-toggle').getAttribute('aria-expanded'),
+    adjustPanelHidden: document.getElementById('glass-adjust-panel').hidden,
   }))()`);
-  check('#settings 直接打开', hashed.hidden === false && hashed.expanded === 'true', JSON.stringify(hashed));
+  check('#settings 直接打开，调节区同样默认收起',
+    hashed.hidden === false && hashed.expanded === 'true' && hashed.adjustExpanded === 'false' && hashed.adjustPanelHidden === true,
+    JSON.stringify(hashed));
 
   /* 10. 「去看 →」：关掉设置层并定位到页面元素 */
   const goState = () => evaluate(`(() => ({

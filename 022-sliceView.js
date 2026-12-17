@@ -51,6 +51,7 @@ window.LGUI.sliceView = (function () {
     var ctx = fit.ctx;
     var points = state.dataset.points;
     var view = state.view;
+    var P = C.palette();
     var kMin = view.kRange[0];
     var kMax = view.kRange[1];
     var kSpan = kMax - kMin;
@@ -72,13 +73,13 @@ window.LGUI.sliceView = (function () {
     function py(jv) { return PAD.y1 - (Math.max(0, Math.min(yMax, jv)) / yMax) * PH; }
 
     ctx.save();
-    ctx.fillStyle = '#0E1520';
+    ctx.fillStyle = P.chartBg;
     C.roundRectPath(ctx, 0, 0, W, H, 10);
     ctx.fill();
 
     // 网格
     var yStep = niceStep(yMax, 3);
-    ctx.strokeStyle = '#1B2633';
+    ctx.strokeStyle = P.grid;
     ctx.lineWidth = 1;
     ctx.globalAlpha = 0.9;
     ctx.beginPath();
@@ -96,7 +97,7 @@ window.LGUI.sliceView = (function () {
     ctx.globalAlpha = 1;
 
     // 轴
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = P.axis;
     ctx.beginPath();
     ctx.moveTo(PAD.x0 + 0.5, PAD.y0);
     ctx.lineTo(PAD.x0 + 0.5, PAD.y1 + 0.5);
@@ -109,7 +110,7 @@ window.LGUI.sliceView = (function () {
     for (var a = 0; a < samples; a += 1) ctx.lineTo(px(values[a]), py(losses[a]));
     ctx.lineTo(px(values[samples - 1]), PAD.y1);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(167,139,250,.10)';
+    ctx.fillStyle = C.hexToRgba(P.loss, 0.10);
     ctx.fill();
 
     ctx.beginPath();
@@ -117,7 +118,7 @@ window.LGUI.sliceView = (function () {
       if (bIdx === 0) ctx.moveTo(px(values[bIdx]), py(losses[bIdx]));
       else ctx.lineTo(px(values[bIdx]), py(losses[bIdx]));
     }
-    ctx.strokeStyle = '#A78BFA';
+    ctx.strokeStyle = P.loss;
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -125,7 +126,7 @@ window.LGUI.sliceView = (function () {
     var curX = px(state.k);
     var curJ = K.loss(state.k, state.b, points);
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = 'rgba(255,183,77,.5)';
+    ctx.strokeStyle = C.hexToRgba(P.param, 0.5);
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(curX, PAD.y0);
@@ -141,7 +142,7 @@ window.LGUI.sliceView = (function () {
       var ka = Math.max(kMin, state.k - half);
       var kb = Math.min(kMax, state.k + half);
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = '#FB923C';
+      ctx.strokeStyle = P.tangent;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(px(ka), py(curJ + dk * (ka - state.k)));
@@ -149,7 +150,7 @@ window.LGUI.sliceView = (function () {
       ctx.stroke();
       ctx.setLineDash([]);
       C.text(ctx, '切线', px(kb) + 4, py(curJ + dk * (kb - state.k)) + 4, {
-        size: 10, color: '#FB923C', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 10, color: P.tangent, stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
     }
 
@@ -161,29 +162,29 @@ window.LGUI.sliceView = (function () {
       var sy = py(sj);
       ctx.beginPath();
       ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#22D3A6';
+      ctx.fillStyle = P.optimum;
       ctx.fill();
       ctx.beginPath();
       ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
-      ctx.strokeStyle = '#22D3A6';
+      ctx.strokeStyle = P.optimum;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       C.text(ctx, 'k* ' + F.fmtCoord(kStar), sx, Math.min(PAD.y1 + 12, sy + 18), {
-        size: 10, mono: true, color: '#22D3A6', align: 'center', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 10, mono: true, color: P.optimum, align: 'center', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
     }
 
     // 当前点
     ctx.beginPath();
     ctx.arc(curX, py(curJ), 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFB74D';
+    ctx.fillStyle = P.param;
     ctx.fill();
-    ctx.strokeStyle = '#0A0F16';
+    ctx.strokeStyle = P.ring;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // 刻度
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = P.axis;
     ctx.beginPath();
     for (var tk = Math.ceil(kMin); tk <= kMax; tk += 1) {
       var txx = Math.round(px(tk)) + 0.5;
@@ -198,15 +199,15 @@ window.LGUI.sliceView = (function () {
     ctx.stroke();
 
     for (var lk = Math.ceil(kMin); lk <= kMax; lk += 1) {
-      C.text(ctx, String(lk), px(lk), PAD.y1 + 14, { size: 11, color: '#8B99A9', align: 'center', mono: true });
+      C.text(ctx, String(lk), px(lk), PAD.y1 + 14, { size: 11, color: P.text3, align: 'center', mono: true });
     }
     for (var ly = 0; ly <= yMax + 1e-9; ly += yStep) {
       C.text(ctx, String(Math.round(ly * 100) / 100), PAD.x0 - 8, py(ly) + 4, {
-        size: 11, color: '#8B99A9', align: 'right', mono: true,
+        size: 11, color: P.text3, align: 'right', mono: true,
       });
     }
-    C.text(ctx, 'k', PAD.x1 + 6, PAD.y1 + 14, { size: 12, color: '#A9B7C6' });
-    C.text(ctx, 'J', PAD.x0 - 8, PAD.y0 - 4, { size: 12, color: '#A9B7C6', align: 'right' });
+    C.text(ctx, 'k', PAD.x1 + 6, PAD.y1 + 14, { size: 12, color: P.text2 });
+    C.text(ctx, 'J', PAD.x0 - 8, PAD.y0 - 4, { size: 12, color: P.text2, align: 'right' });
 
     ctx.restore();
   }

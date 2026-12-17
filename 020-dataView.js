@@ -101,9 +101,9 @@ window.LGUI.dataView = (function () {
   }
 
   /** 画背景、网格、坐标轴与刻度文字。 */
-  function drawFrame(ctx, view, map) {
+  function drawFrame(ctx, view, map, palette) {
     ctx.save();
-    ctx.fillStyle = '#0E1520';
+    ctx.fillStyle = palette.chartBg;
     C.roundRectPath(ctx, 0, 0, W, H, 10);
     ctx.fill();
 
@@ -113,7 +113,7 @@ window.LGUI.dataView = (function () {
 
     var xStep = niceStep(view.xRange[1] - view.xRange[0], 6);
     var yStep = niceStep(view.yRange[1] - view.yRange[0], 6);
-    ctx.strokeStyle = '#1B2633';
+    ctx.strokeStyle = palette.grid;
     ctx.globalAlpha = 0.9;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -133,7 +133,7 @@ window.LGUI.dataView = (function () {
     ctx.restore();
 
     // 轴与刻度
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = palette.axis;
     ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
     ctx.beginPath();
@@ -159,17 +159,17 @@ window.LGUI.dataView = (function () {
 
     for (var c = 0; c < tx.length; c += 1) {
       C.text(ctx, String(Math.round(tx[c] * 1000) / 1000), map.px(tx[c]), PAD.y1 + 14, {
-        size: 11, color: '#8B99A9', align: 'center', mono: true,
+        size: 11, color: palette.text3, align: 'center', mono: true,
       });
     }
     for (var d = 0; d < ty.length; d += 1) {
       C.text(ctx, String(Math.round(ty[d] * 1000) / 1000), PAD.x0 - 8, map.py(ty[d]) + 4, {
-        size: 11, color: '#8B99A9', align: 'right', mono: true,
+        size: 11, color: palette.text3, align: 'right', mono: true,
       });
     }
 
-    C.text(ctx, 'x', PAD.x1 + 2, PAD.y1 + 14, { size: 12, color: '#A9B7C6' });
-    C.text(ctx, 'y', PAD.x0 - 8, PAD.y0 - 6, { size: 12, color: '#A9B7C6', align: 'right' });
+    C.text(ctx, 'x', PAD.x1 + 2, PAD.y1 + 14, { size: 12, color: palette.text2 });
+    C.text(ctx, 'y', PAD.x0 - 8, PAD.y0 - 6, { size: 12, color: palette.text2, align: 'right' });
     ctx.restore();
   }
 
@@ -186,11 +186,12 @@ window.LGUI.dataView = (function () {
     var points = state.points || [];
     var view = state.view;
     var map = makeMap(view);
+    var P = C.palette();
 
-    drawFrame(ctx, view, map);
+    drawFrame(ctx, view, map, P);
 
     if (!points.length) {
-      C.text(ctx, '正在载入数据…', W / 2, H / 2, { size: 13, color: '#8B99A9', align: 'center' });
+      C.text(ctx, '正在载入数据…', W / 2, H / 2, { size: 13, color: P.text3, align: 'center' });
       return;
     }
 
@@ -215,15 +216,15 @@ window.LGUI.dataView = (function () {
         var bottom = map.py(Math.min(yhat, p.y));
         ctx.rect(left, top, right - left, bottom - top);
       }
-      ctx.fillStyle = 'rgba(77,208,225,.09)';
+      ctx.fillStyle = C.hexToRgba(P.data, 0.09);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(77,208,225,.38)';
+      ctx.strokeStyle = C.hexToRgba(P.data, 0.40);
       ctx.lineWidth = 1;
       ctx.stroke();
     }
 
     // 残差竖线（常显）
-    ctx.strokeStyle = 'rgba(103,232,249,.55)';
+    ctx.strokeStyle = C.hexToRgba(P.dataBright, 0.55);
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (var j = 0; j < points.length; j += 1) {
@@ -237,7 +238,7 @@ window.LGUI.dataView = (function () {
     // 拟合直线（向两端各延伸 8px，靠裁剪收边）
     var xa = view.xRange[0];
     var xb = view.xRange[1];
-    ctx.strokeStyle = '#4DD0E1';
+    ctx.strokeStyle = P.data;
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -251,14 +252,14 @@ window.LGUI.dataView = (function () {
       var qy = k * q.x + b;
       ctx.beginPath();
       ctx.arc(map.px(q.x), map.py(qy), 2, 0, Math.PI * 2);
-      ctx.fillStyle = '#2DD4BF';
+      ctx.fillStyle = P.dataMid;
       ctx.fill();
 
       ctx.beginPath();
       ctx.arc(map.px(q.x), map.py(q.y), 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#67E8F9';
+      ctx.fillStyle = P.dataBright;
       ctx.fill();
-      ctx.strokeStyle = '#0A0F16';
+      ctx.strokeStyle = P.ring;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -268,12 +269,12 @@ window.LGUI.dataView = (function () {
     var hy = k * hx + b;
     ctx.beginPath();
     ctx.arc(map.px(hx), map.py(hy), 7, 0, Math.PI * 2);
-    ctx.fillStyle = '#0A0F16';
+    ctx.fillStyle = P.ring;
     ctx.fill();
-    ctx.strokeStyle = '#FFB74D';
+    ctx.strokeStyle = P.param;
     ctx.lineWidth = 2;
     ctx.stroke();
-    C.text(ctx, '改 k', map.px(hx) + 11, map.py(hy) - 9, { size: 11, color: '#FFB74D' });
+    C.text(ctx, '改 k', map.px(hx) + 11, map.py(hy) - 9, { size: 11, color: P.param });
 
     ctx.restore();
 
@@ -281,7 +282,7 @@ window.LGUI.dataView = (function () {
     var sign = b >= 0 ? '+' : '−';
     var label = 'y = ' + k.toFixed(3) + 'x ' + sign + ' ' + Math.abs(b).toFixed(3);
     C.text(ctx, label, 636, 332, {
-      size: 11, mono: true, color: '#4DD0E1', align: 'end', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+      size: 11, mono: true, color: P.data, align: 'end', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
     });
   }
 

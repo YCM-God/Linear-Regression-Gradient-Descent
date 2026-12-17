@@ -72,6 +72,11 @@
       "detail": "磨砂/通透 ticks=3 swatches=3"
     },
     {
+      "name": "玻璃配色控件：5 套配色按钮与 5 颗玻璃色预览珠",
+      "ok": true,
+      "detail": "buttons=5 swatches=5"
+    },
+    {
       "name": "底栏是快捷键提示",
       "ok": true,
       "detail": "Esc 关闭 123 跳到对应章节 [] 调清晰度"
@@ -85,6 +90,26 @@
       "name": "打开时读屏播报",
       "ok": true,
       "detail": "已打开「设置与原理」"
+    },
+    {
+      "name": "玻璃调节区默认收起：摘要条显示当前清晰度与配色，两个调节控件初始不可见",
+      "ok": true,
+      "detail": "{\"expanded\":\"false\",\"hidden\":true,\"action\":\"展开调节\",\"summary\":\"清晰度 64% · 标准玻璃\",\"theme\":\"配色 深海蓝\",\"toggleH\":55}"
+    },
+    {
+      "name": "默认收起让出空间：介绍区高度充足，第一节讲解在可视区内露出主体",
+      "ok": true,
+      "detail": "{\"bodyHeight\":474,\"firstSectionVisible\":456}"
+    },
+    {
+      "name": "点摘要条展开：aria-expanded=true、面板可见、清晰度与配色两组控件都可操作",
+      "ok": true,
+      "detail": "{\"expanded\":\"true\",\"panelHidden\":false,\"openClass\":true,\"action\":\"收起调节\",\"panelHeight\":287,\"bodyHeight\":194,\"sliderVisible\":true,\"themesVisible\":true,\"focusKept\":\"glass-adjust-toggle\",\"summaryStillValid\":true}"
+    },
+    {
+      "name": "展开调节时介绍区让位（正文区变矮），读屏播报展开状态",
+      "ok": true,
+      "detail": "{\"collapsedBody\":474,\"expandedBody\":194,\"live\":\"已展开玻璃外观调节\"}"
     },
     {
       "name": "清晰度 0：blur=24px / tint=0.9 / sat=1.15",
@@ -117,14 +142,54 @@
       "detail": "{\"value\":\"18\",\"blur\":\"19.7px\",\"pressed\":\"true\"}"
     },
     {
-      "name": "刷新后记住清晰度 18%",
+      "name": "玻璃配色默认「深海蓝」：旧观感与可读底衬保持默认",
       "ok": true,
-      "detail": "{\"value\":\"18\",\"hidden\":true,\"blur\":\"19.7px\"}"
+      "detail": "{\"theme\":\"abyss\",\"surface\":\"12, 18, 26\",\"scrim\":\"9, 14, 20\",\"accent\":\"#4DD0E1\",\"bright\":\"#67E8F9\",\"glowA\":\"77, 208, 225\",\"glowB\":\"167, 139, 250\",\"name\":\"深海蓝\",\"pressed\":[\"glass-theme-abyss\"],\"stored\":null,\"shellBg\":\"rgba(12, 18, 26, 0.72)\",\"blur\":\"blur(8.6px) saturate(1.37)\",\"grain\":\"url(\\\"data:image/png;base64\"}"
     },
     {
-      "name": "「恢复默认」回到 64% 并在默认档禁用",
+      "name": "默认玻璃开启真实背景模糊并带运行时噪点",
       "ok": true,
-      "detail": "{\"enabled\":true,\"value\":\"64\",\"disabledAfter\":true,\"tier\":\"标准\"}"
+      "detail": "blur=blur(8.6px) saturate(1.37) grain=url(\"data:image/png;base64"
+    },
+    {
+      "name": "玻璃配色「深海蓝」：底衬 / 光晕 / 强调色生效，模糊与噪点保持，读屏播报同步",
+      "ok": true,
+      "detail": "{\"theme\":\"abyss\",\"surface\":\"12, 18, 26\",\"scrim\":\"9, 14, 20\",\"accent\":\"#4DD0E1\",\"bright\":\"#67E8F9\",\"glowA\":\"77, 208, 225\",\"glowB\":\"167, 139, 250\",\"name\":\"深海蓝\",\"pressed\":[\"glass-theme-abyss\"],\"stored\":\"abyss\",\"shellBg\":\"rgba(12, 18, 26, 0.72)\",\"blur\":\"blur(8.6px) saturate(1.37)\",\"grain\":\"url(\\\"data:image/png;base64\",\"live\":\"玻璃配色已切换为「深海蓝」\",\"expected\":{\"label\":\"深海蓝\",\"surface\":\"12, 18, 26\",\"scrim\":\"9, 14, 20\",\"accent\":\"#4DD0E1\",\"bright\":\"#67E8F9\",\"glowA\":\"77, 208, 225\",\"glowB\":\"167, 139, 250\"}}"
+    },
+    {
+      "name": "玻璃配色「薄荷绿」：底衬 / 光晕 / 强调色生效，模糊与噪点保持，读屏播报同步",
+      "ok": true,
+      "detail": "{\"theme\":\"mint\",\"surface\":\"9, 25, 23\",\"scrim\":\"5, 17, 16\",\"accent\":\"#5EEAD4\",\"bright\":\"#99F6E4\",\"glowA\":\"52, 211, 153\",\"glowB\":\"45, 212, 191\",\"name\":\"薄荷绿\",\"pressed\":[\"glass-theme-mint\"],\"stored\":\"mint\",\"shellBg\":\"rgba(9, 25, 23, 0.72)\",\"blur\":\"blur(8.6px) saturate(1.37)\",\"grain\":\"url(\\\"data:image/png;base64\",\"live\":\"玻璃配色已切换为「薄荷绿」\",\"expected\":{\"label\":\"薄荷绿\",\"surface\":\"9, 25, 23\",\"scrim\":\"5, 17, 16\",\"accent\":\"#5EEAD4\",\"bright\":\"#99F6E4\",\"glowA\":\"52, 211, 153\",\"glowB\":\"45, 212, 191\"}}"
+    },
+    {
+      "name": "玻璃配色「暮光紫」：底衬 / 光晕 / 强调色生效，模糊与噪点保持，读屏播报同步",
+      "ok": true,
+      "detail": "{\"theme\":\"violet\",\"surface\":\"20, 14, 34\",\"scrim\":\"13, 9, 25\",\"accent\":\"#C4B5FD\",\"bright\":\"#DDD6FE\",\"glowA\":\"167, 139, 250\",\"glowB\":\"232, 121, 249\",\"name\":\"暮光紫\",\"pressed\":[\"glass-theme-violet\"],\"stored\":\"violet\",\"shellBg\":\"rgba(20, 14, 34, 0.72)\",\"blur\":\"blur(8.6px) saturate(1.37)\",\"grain\":\"url(\\\"data:image/png;base64\",\"live\":\"玻璃配色已切换为「暮光紫」\",\"expected\":{\"label\":\"暮光紫\",\"surface\":\"20, 14, 34\",\"scrim\":\"13, 9, 25\",\"accent\":\"#C4B5FD\",\"bright\":\"#DDD6FE\",\"glowA\":\"167, 139, 250\",\"glowB\":\"232, 121, 249\"}}"
+    },
+    {
+      "name": "玻璃配色「玫瑰粉」：底衬 / 光晕 / 强调色生效，模糊与噪点保持，读屏播报同步",
+      "ok": true,
+      "detail": "{\"theme\":\"rose\",\"surface\":\"30, 15, 24\",\"scrim\":\"21, 10, 17\",\"accent\":\"#FDA4AF\",\"bright\":\"#FECDD3\",\"glowA\":\"251, 113, 133\",\"glowB\":\"255, 146, 110\",\"name\":\"玫瑰粉\",\"pressed\":[\"glass-theme-rose\"],\"stored\":\"rose\",\"shellBg\":\"rgba(30, 15, 24, 0.72)\",\"blur\":\"blur(8.6px) saturate(1.37)\",\"grain\":\"url(\\\"data:image/png;base64\",\"live\":\"玻璃配色已切换为「玫瑰粉」\",\"expected\":{\"label\":\"玫瑰粉\",\"surface\":\"30, 15, 24\",\"scrim\":\"21, 10, 17\",\"accent\":\"#FDA4AF\",\"bright\":\"#FECDD3\",\"glowA\":\"251, 113, 133\",\"glowB\":\"255, 146, 110\"}}"
+    },
+    {
+      "name": "玻璃配色「琥珀金」：底衬 / 光晕 / 强调色生效，模糊与噪点保持，读屏播报同步",
+      "ok": true,
+      "detail": "{\"theme\":\"amber\",\"surface\":\"27, 20, 11\",\"scrim\":\"18, 13, 7\",\"accent\":\"#FCD34D\",\"bright\":\"#FEF08A\",\"glowA\":\"251, 191, 36\",\"glowB\":\"249, 115, 22\",\"name\":\"琥珀金\",\"pressed\":[\"glass-theme-amber\"],\"stored\":\"amber\",\"shellBg\":\"rgba(27, 20, 11, 0.72)\",\"blur\":\"blur(8.6px) saturate(1.37)\",\"grain\":\"url(\\\"data:image/png;base64\",\"live\":\"玻璃配色已切换为「琥珀金」\",\"expected\":{\"label\":\"琥珀金\",\"surface\":\"27, 20, 11\",\"scrim\":\"18, 13, 7\",\"accent\":\"#FCD34D\",\"bright\":\"#FEF08A\",\"glowA\":\"251, 191, 36\",\"glowB\":\"249, 115, 22\"}}"
+    },
+    {
+      "name": "调完再点摘要条收起：立即还回正文空间，摘要实时显示 18% 磨砂玻璃与玫瑰粉",
+      "ok": true,
+      "detail": "{\"expanded\":\"false\",\"panelHidden\":true,\"openClass\":false,\"action\":\"展开调节\",\"summary\":\"清晰度 18% · 磨砂玻璃\",\"themeSummary\":\"配色 玫瑰粉\",\"bodyHeight\":481,\"themeKept\":\"rose\",\"live\":\"已收起玻璃外观调节，返回设置与原理\"}"
+    },
+    {
+      "name": "刷新后同时记住清晰度 18% 与玻璃配色「玫瑰粉」",
+      "ok": true,
+      "detail": "{\"value\":\"18\",\"hidden\":true,\"blur\":\"19.7px\",\"theme\":\"rose\",\"name\":\"玫瑰粉\",\"accent\":\"#FECDD3\",\"storedTheme\":\"rose\",\"pressed\":[\"glass-theme-rose\"],\"adjustExpanded\":\"false\",\"adjustPanelHidden\":true,\"adjustSummary\":\"清晰度 18% · 磨砂玻璃\",\"adjustThemeSummary\":\"配色 玫瑰粉\"}"
+    },
+    {
+      "name": "刷新后调节区复位为收起；清晰度「恢复默认」回到 64% 并同步摘要，不误改玻璃配色",
+      "ok": true,
+      "detail": "{\"persistedExpand\":\"false\",\"persistedPanelHidden\":true,\"enabled\":true,\"value\":\"64\",\"disabledAfter\":true,\"tier\":\"标准\",\"themeKept\":\"rose\",\"summary\":\"清晰度 64% · 标准玻璃\",\"themeSummary\":\"配色 玫瑰粉\",\"collapsedAfter\":true}"
     },
     {
       "name": "Esc 关闭：先淡出再隐藏，并还原焦点/背景",
@@ -162,14 +227,29 @@
       "detail": "{\"bodyOverflow\":0,\"contentOverflow\":0,\"bodyScroll\":0,\"section\":{\"l\":25,\"r\":365,\"w\":340},\"body\":{\"l\":9,\"r\":381,\"w\":372}}"
     },
     {
+      "name": "390 宽收起态：摘要条在视口内、不横向溢出，清晰度与配色仍可辨认",
+      "ok": true,
+      "detail": "{\"expanded\":\"false\",\"panelHidden\":true,\"toggleLeft\":26,\"toggleRight\":364,\"copyWidth\":173,\"actionWidth\":69,\"docOverflow\":0,\"summary\":\"清晰度 64% · 标准玻璃\",\"themeSummary\":\"配色 玫瑰粉\",\"title\":\"玻璃外观\"}"
+    },
+    {
+      "name": "390 宽展开态：清晰度滑杆与 5 套配色全部在面板内，无横向溢出，正文区仍可用",
+      "ok": true,
+      "detail": "{\"expanded\":\"true\",\"panelHidden\":false,\"action\":\"收起调节\",\"panelWidth\":338,\"panelRight\":364,\"shellRight\":382,\"panelOverflow\":0,\"themesOverflow\":0,\"themesLeft\":38,\"themesRight\":352,\"panelLeft\":26,\"docOverflow\":0,\"panelHeight\":364,\"bodyHeight\":242,\"sliderWidth\":258,\"themeCount\":5}"
+    },
+    {
+      "name": "390 宽再次收起：面板隐藏、介绍区高度恢复",
+      "ok": true,
+      "detail": "{\"before\":242,\"after\":{\"expanded\":\"false\",\"panelHidden\":true,\"bodyHeight\":606}}"
+    },
+    {
       "name": "900 宽：正文列限宽 720px（行宽可读）",
       "ok": true,
       "detail": "{\"maxWidth\":\"720px\",\"width\":720,\"lineCount\":3}"
     },
     {
-      "name": "#settings 直接打开",
+      "name": "#settings 直接打开，调节区同样默认收起",
       "ok": true,
-      "detail": "{\"hidden\":false,\"expanded\":\"true\"}"
+      "detail": "{\"hidden\":false,\"expanded\":\"true\",\"adjustExpanded\":\"false\",\"adjustPanelHidden\":true}"
     },
     {
       "name": "「去看」残差平方块：关闭设置层并高亮数据空间",

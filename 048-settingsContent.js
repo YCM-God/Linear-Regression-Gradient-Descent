@@ -15,7 +15,7 @@ var LG_SETTINGS_CONTENT = (function () {
   return {
     eyebrow: 'Settings · Principles',
     title: '设置与原理',
-    lede: '这里的每一张图、每一个读数都能对回一条公式：从残差到损失，再从梯度走一步。',
+    lede: '调整玻璃清晰度与配色，再读一读这里的每一张图：它们都能对回一条公式。',
     footer: '口径：J = 1/(2n)·Σe²，MSE = 2J；更新时沿负梯度走一步。',
 
     sections: [

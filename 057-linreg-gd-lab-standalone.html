@@ -1,15 +1,26 @@
 <!DOCTYPE html>
-<html lang="zh-CN">
+<html lang="zh-CN" data-page-theme="night">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="color-scheme" content="dark">
+<meta name="color-scheme" content="dark light">
 <title>线性回归 · 梯度下降实验台</title>
 <meta name="description" content="线性回归 + 梯度下降的可交互展示器：数据空间与参数空间双视图、损失等高线、五步教学。对应 B 站视频 BV19f421Q7CL。">
+<script>
+/* 在首帧样式生效前恢复主页面主题，避免白天的访客先看到一闪而过的黑夜。 */
+(function () {
+  try {
+    var saved = localStorage.getItem('lg.pageTheme.v1');
+    if (saved === 'day' || saved === 'night') document.documentElement.setAttribute('data-page-theme', saved);
+  } catch (err) { /* 隐私模式 / 存储被禁用：保持默认黑夜 */ }
+})();
+</script>
 <style data-source="src/styles.css">
 /* ==========================================================================
    线性回归 · 梯度下降实验台 —— 样式
-   颜色 / 字号 / 间距 token 见 docs/DESIGN.md §8；深色单主题，不做切换。
+   颜色 / 字号 / 间距 token 见 docs/DESIGN.md §8。主界面默认黑夜，可切白天：
+   日间覆盖见 html[data-page-theme="day"] 与文件末尾；设置玻璃面板另有独立的
+   可记忆玻璃配色（--glass-* 变量见下）。
    ========================================================================== */
 
 :root {
@@ -47,6 +58,28 @@
   --trail: #38BDF8;
   --optimum: #22D3A6;
 
+  /* 画布专用色：夜间保持原观感；白天由 html[data-page-theme="day"] 覆盖。 */
+  --chart-halo-rgb: 10, 15, 22;
+  --chart-ring: #0A0F16;
+  --chart-ring-soft: #0A1019;
+  --chart-data-mid: #2DD4BF;
+  --chart-down: #5EEAD4;
+  --chart-tangent: #FB923C;
+  --chart-contour-label: #C7D2FE;
+  --chart-neutral: #CBD5E1;
+  --chart-strong: #FFFFFF;
+  --p-mesh-grid: #2A3B52;
+  --p-mesh-rgb: 255, 255, 255;
+  --p-axis-k: #83B9F8;
+  --p-axis-b: #71CEBA;
+  --p-axis-j: #C8AAF9;
+  --p-stage-bg: #101620;
+  --p-trail-rgb: 255, 214, 84;
+  --p-hot-rgb: 255, 226, 110;
+  --p-hot: #ffe27a;
+  --p-glow-rgb: 255, 214, 54;
+  --p-ring: #17120a;
+
   --font-ui: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", "PingFang SC", "Microsoft YaHei", "Noto Sans SC", sans-serif;
   --font-mono: "JetBrains Mono", "Cascadia Code", "SFMono-Regular", Consolas, "Liberation Mono", monospace;
 
@@ -54,6 +87,63 @@
   --radius-inner: 10px;
   --radius-control: 8px;
   --shadow-card: 0 18px 50px -34px rgba(0, 0, 0, .9), inset 0 1px 0 rgba(255, 255, 255, .03);
+}
+
+/* ==========================================================================
+   白天模式：与黑夜共用同一套布局、语义和玻璃设置层。
+   这里只覆盖颜色 token；具体硬编码的半透明表面在文件末尾统一适配。
+   ========================================================================== */
+html[data-page-theme="day"] {
+  color-scheme: light;
+  --bg-0: #EEF3F8;
+  --bg-1: #FFFFFF;
+  --bg-2: #F3F7FB;
+  --bg-3: #E4ECF5;
+  --bg-chart: #F8FAFC;
+  --line-1: #D7E0EA;
+  --line-2: #B6C4D4;
+  --chart-grid: #DCE6EF;
+  --chart-axis: #8296AD;
+  --text-1: #0F172A;
+  --text-2: #334155;
+  --text-3: #526174;
+  --text-disabled: #94A3B8;
+  --data: #0E7490;
+  --data-bright: #0E7490;
+  --data-soft: rgba(14, 116, 144, .10);
+  --param: #9A4A06;
+  --param-soft: rgba(154, 74, 6, .10);
+  --loss: #6D28D9;
+  --loss-soft: rgba(109, 40, 217, .10);
+  --ok: #047857;
+  --warn: #92400E;
+  --danger: #B91C1C;
+  --focus: #0369A1;
+  --grad: #C2410C;
+  --step-arrow: #047857;
+  --trail: #0369A1;
+  --optimum: #0F766E;
+  --chart-halo-rgb: 248, 250, 252;
+  --chart-ring: #FFFFFF;
+  --chart-ring-soft: #FFFFFF;
+  --chart-data-mid: #0D9488;
+  --chart-down: #0F766E;
+  --chart-tangent: #C2410C;
+  --chart-contour-label: #3730A3;
+  --chart-neutral: #475569;
+  --chart-strong: #0F172A;
+  --p-mesh-grid: #CBD5E1;
+  --p-mesh-rgb: 51, 65, 85;
+  --p-axis-k: #1D4ED8;
+  --p-axis-b: #0F766E;
+  --p-axis-j: #6D28D9;
+  --p-stage-bg: #F8FAFC;
+  --p-trail-rgb: 180, 83, 9;
+  --p-hot-rgb: 194, 65, 12;
+  --p-hot: #B45309;
+  --p-glow-rgb: 245, 158, 11;
+  --p-ring: #7C2D12;
+  --shadow-card: 0 18px 44px -30px rgba(30, 58, 95, .28), inset 0 1px 0 rgba(255, 255, 255, .92);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -112,6 +202,45 @@ canvas { display: block; margin: auto; border-radius: var(--radius-inner); backg
 h1 { margin: 0; font-size: 26px; line-height: 1.18; font-weight: 600; letter-spacing: .2px; }
 .subtitle { margin: 4px 0 0; font-size: 13px; color: var(--text-2); }
 .meta { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; padding-top: 4px; }
+
+/* ---------- 主页面白天 / 黑夜切换 ---------- */
+.theme-switch {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  height: 30px;
+  padding: 2px;
+  border-radius: 999px;
+  border: 1px solid var(--line-2);
+  background: rgba(22, 32, 44, .72);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+}
+.theme-option {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  height: 24px;
+  padding: 0 8px;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--text-3);
+  font: 500 11px/1 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background .16s ease-out, color .16s ease-out, box-shadow .16s ease-out;
+}
+.theme-option-icon { font-size: 12px; line-height: 1; }
+.theme-option:hover { color: var(--text-1); background: rgba(255, 255, 255, .06); }
+.theme-option[aria-pressed="true"] {
+  color: #E0F2FE;
+  background: linear-gradient(180deg, #2E4560, #1B2C40);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .16), 0 3px 8px -3px rgba(0, 0, 0, .55);
+}
+.theme-option[aria-pressed="true"] .theme-option-icon { color: #7DD3FC; }
+.theme-option:active { transform: scale(.97); }
+
 .badge, .badge-link {
   display: inline-flex; align-items: center; gap: 6px; height: 26px; padding: 0 10px; border-radius: 999px;
   border: 1px solid var(--line-2); background: rgba(22, 32, 44, .7); color: var(--text-2);
@@ -174,7 +303,7 @@ h1 { margin: 0; font-size: 26px; line-height: 1.18; font-weight: 600; letter-spa
 /* ---------- 步骤（压缩为一行 + 单行说明） ---------- */
 .steps { margin-top: 18px; padding: 8px 12px 0; }
 .steps-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; margin-bottom: 6px; }
-.steps-head h2 { margin: 0; font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--text-2); }
+.steps-head h2 { margin: 0; font-size: 12px; line-height: 1.3; font-weight: 600; color: var(--text-1); }
 .steps-head .note { font-size: 10.5px; color: var(--text-3); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .step-rail { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 6px; }
 .step-chip {
@@ -202,17 +331,23 @@ h1 { margin: 0; font-size: 26px; line-height: 1.18; font-weight: 600; letter-spa
 }
 .step-chip.is-active .step-badge { display: none; }
 .step-copy {
-  display: flex; align-items: center; gap: 10px; border-top: 1px solid var(--line-1);
-  margin-top: 6px; padding: 6px 0 8px; overflow: hidden; transition: opacity .12s ease-out;
+  position: relative; display: flex; align-items: center; gap: 12px;
+  margin-top: 7px; padding: 8px 12px 8px 12px; overflow: hidden;
+  border: 1px solid rgba(255, 183, 77, .25); border-left: 3px solid var(--param); border-radius: 10px;
+  background: linear-gradient(90deg, rgba(255, 183, 77, .14), rgba(255, 183, 77, .045) 58%, rgba(255, 183, 77, .015));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .045);
+  transition: opacity .12s ease-out;
 }
 .step-copy.is-switching { opacity: 0; }
 .step-tag {
-  flex: 0 0 auto; font-size: 10px; line-height: 1.3; color: var(--param); border: 1px solid rgba(255, 183, 77, .35);
-  background: rgba(255, 183, 77, .08); padding: 2px 8px; border-radius: 999px; white-space: nowrap;
+  flex: 0 0 auto; font-size: 10px; font-weight: 600; line-height: 1.3; color: #16120A; border: 1px solid var(--param);
+  background: var(--param); padding: 3px 9px; border-radius: 999px; white-space: nowrap;
+  box-shadow: 0 2px 8px -4px rgba(255, 183, 77, .75);
 }
 .step-copy p {
-  margin: 0; min-width: 0; flex: 1 1 auto; font-size: 12px; line-height: 1.4; color: var(--text-2);
-  max-width: none; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  margin: 0; min-width: 0; flex: 1 1 auto; font-size: 13px; font-weight: 500; line-height: 1.5; color: var(--text-1);
+  letter-spacing: .005em;
+  max-width: none; white-space: normal; overflow-wrap: anywhere;
 }
 
 /* ---------- 工作区 ---------- */
@@ -568,6 +703,9 @@ body.view-2d .topbar .pill { height: 22px; padding: 0 8px; font-size: 10.5px; }
 body.view-2d .topbar .pill .dot { width: 6px; height: 6px; flex-basis: 6px; }
 body.view-2d .settings-trigger { height: 24px; padding: 0 8px; font-size: 10.5px; }
 body.view-2d .settings-trigger-icon { font-size: 11px; }
+body.view-2d .theme-switch { height: 26px; padding: 1px; }
+body.view-2d .theme-option { height: 22px; padding: 0 7px; font-size: 10.5px; }
+body.view-2d .theme-option-icon { font-size: 11px; }
 
 /* ---------- 双图区（左右各 50%，等高） ---------- */
 body.view-2d #chart-stage {
@@ -1007,6 +1145,28 @@ body.zoom-open #toast { z-index: 80; }
   display: grid;
   place-items: center;
   padding: clamp(12px, 3vw, 32px);
+  /* 默认「深海蓝」：JS 未执行时也保持原玻璃观感；settings.js 会按所选配色覆盖。 */
+  --glass-surface-rgb: 12, 18, 26;
+  --glass-scrim-rgb: 9, 14, 20;
+  --glass-sheen-rgb: 120, 145, 175;
+  --glass-accent: #4DD0E1;
+  --glass-accent-bright: #67E8F9;
+  --glass-accent-rgb: 77, 208, 225;
+  --glass-accent-bright-rgb: 103, 232, 249;
+  --glass-glow-a-rgb: 77, 208, 225;
+  --glass-glow-b-rgb: 167, 139, 250;
+  /* 设置玻璃层是独立的深色玻璃界面：主页面切到白天时，其文字与语义色不跟随变暗。 */
+  color-scheme: dark;
+  --text-1: #E8EEF5;
+  --text-2: #A9B7C6;
+  --text-3: #8B99A9;
+  --data: #4DD0E1;
+  --data-bright: #67E8F9;
+  --param: #FFB74D;
+  --loss: #A78BFA;
+  --ok: #34D399;
+  --warn: #FBBF24;
+  --danger: #F87171;
 }
 .settings-view[hidden] { display: none !important; }
 
@@ -1014,8 +1174,8 @@ body.zoom-open #toast { z-index: 80; }
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(900px 520px at 50% 6%, rgba(77, 208, 225, .06), transparent 62%),
-    radial-gradient(760px 420px at 50% 104%, rgba(167, 139, 250, .05), transparent 66%),
+    radial-gradient(900px 520px at 50% 6%, rgba(var(--glass-glow-a-rgb), .06), transparent 62%),
+    radial-gradient(760px 420px at 50% 104%, rgba(var(--glass-glow-b-rgb), .055), transparent 66%),
     rgba(4, 8, 13, .62);
   -webkit-backdrop-filter: blur(2px);
   backdrop-filter: blur(2px);
@@ -1031,20 +1191,20 @@ body.zoom-open #toast { z-index: 80; }
   flex-direction: column;
   overflow: hidden;
   border-radius: 26px;
-  border: 1px solid rgba(255, 255, 255, .10);
+  border: 1px solid rgba(var(--glass-accent-rgb), .24);
   background:
-    linear-gradient(155deg, rgba(120, 145, 175, .14), rgba(120, 145, 175, 0) 40%),
-    rgba(12, 18, 26, var(--glass-tint, .72));
+    linear-gradient(155deg, rgba(var(--glass-sheen-rgb), .14), rgba(var(--glass-sheen-rgb), 0) 40%),
+    rgba(var(--glass-surface-rgb), var(--glass-tint, .72));
   -webkit-backdrop-filter: blur(var(--glass-blur, 8.6px)) saturate(var(--glass-saturate, 1.37));
   backdrop-filter: blur(var(--glass-blur, 8.6px)) saturate(var(--glass-saturate, 1.37));
   box-shadow:
     0 0 0 1px rgba(140, 170, 205, .08),
     0 40px 120px -40px rgba(0, 0, 0, .92),
-    0 0 90px -30px rgba(77, 208, 225, .20),
+    0 0 90px -30px rgba(var(--glass-glow-a-rgb), .22),
     inset 0 1px 0 rgba(255, 255, 255, .16),
     inset 0 0 0 1px rgba(255, 255, 255, .03);
   outline: none;
-  transition: -webkit-backdrop-filter .18s ease-out, backdrop-filter .18s ease-out, background-color .18s ease-out;
+  transition: -webkit-backdrop-filter .18s ease-out, backdrop-filter .18s ease-out, background-color .18s ease-out, border-color .18s ease-out, box-shadow .18s ease-out;
 }
 
 /* 四角漏光 + 细噪点：都画在玻璃底色之上、正文之下（z-index:-1） */
@@ -1059,8 +1219,8 @@ body.zoom-open #toast { z-index: 80; }
 }
 .settings-shell::before {
   background:
-    radial-gradient(520px 300px at 0% 0%, rgba(77, 208, 225, .10), transparent 70%),
-    radial-gradient(560px 320px at 100% 100%, rgba(167, 139, 250, .09), transparent 70%);
+    radial-gradient(520px 300px at 0% 0%, rgba(var(--glass-glow-a-rgb), .13), transparent 70%),
+    radial-gradient(560px 320px at 100% 100%, rgba(var(--glass-glow-b-rgb), .11), transparent 70%);
 }
 .settings-shell::after {
   background-image: var(--glass-grain, none);
@@ -1101,7 +1261,7 @@ body.zoom-open #toast { z-index: 80; }
   gap: 18px;
   padding: 22px 26px 16px;
   border-bottom: 1px solid rgba(255, 255, 255, .06);
-  background: rgba(9, 14, 20, var(--glass-scrim-band, .58));
+  background: rgba(var(--glass-scrim-rgb), var(--glass-scrim-band, .58));
   transition: background-color .18s ease-out;
 }
 .settings-head-text { min-width: 0; }
@@ -1151,15 +1311,117 @@ body.zoom-open #toast { z-index: 80; }
   color: var(--text-1);
 }
 
-/* ---------- 清晰度控制条 ---------- */
+/* ---------- 玻璃外观调节（可收放） ---------- */
 .settings-glass-control {
   flex: 0 0 auto;
   margin: 14px 26px 0;
-  padding: 14px 16px;
+  padding: 0;
+  overflow: hidden;
   border-radius: 16px;
   border: 1px solid rgba(255, 255, 255, .07);
-  background: rgba(9, 14, 20, var(--glass-scrim, .61));
+  background: rgba(var(--glass-scrim-rgb), var(--glass-scrim, .61));
   transition: background-color .18s ease-out;
+}
+.settings-glass-toggle {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  width: 100%;
+  padding: 11px 13px 11px 14px;
+  border: 0;
+  border-radius: inherit;
+  background: transparent;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  transition: background .16s ease-out;
+}
+.settings-glass-toggle:hover { background: rgba(255, 255, 255, .045); }
+.settings-glass-toggle:focus-visible { outline: 2px solid var(--glass-accent-bright); outline-offset: -3px; border-radius: 14px; }
+.settings-glass-toggle-main {
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  min-width: 0;
+}
+.settings-glass-toggle-icon {
+  flex: 0 0 32px;
+  width: 32px;
+  height: 32px;
+  display: grid;
+  place-items: center;
+  border-radius: 10px;
+  border: 1px solid rgba(var(--glass-accent-rgb), .34);
+  background: rgba(var(--glass-accent-rgb), .11);
+  color: var(--glass-accent-bright);
+  font: 600 18px/1 var(--font-ui);
+  text-shadow: 0 0 12px rgba(var(--glass-glow-a-rgb), .48);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .12);
+  transition: background .16s ease-out, box-shadow .18s ease-out;
+}
+.settings-glass-toggle-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  min-width: 0;
+}
+.settings-glass-toggle-title { display: block; line-height: 1.25; }
+.settings-glass-toggle-summary {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 2px 6px;
+  min-width: 0;
+  font: 500 11px/1.35 var(--font-ui);
+  color: var(--text-2);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+}
+.settings-glass-sep { color: var(--text-3); }
+#glass-adjust-clarity { white-space: nowrap; }
+.settings-glass-summary-theme {
+  color: var(--glass-accent-bright);
+  font-weight: 600;
+  white-space: nowrap;
+  transition: color .18s ease-out;
+}
+.settings-glass-toggle-action {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--glass-accent-bright);
+  font: 500 11.5px/1 var(--font-ui);
+  white-space: nowrap;
+}
+.settings-glass-toggle-chevron {
+  width: 24px;
+  height: 24px;
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  border: 1px solid rgba(var(--glass-accent-rgb), .28);
+  background: rgba(var(--glass-accent-rgb), .08);
+  color: inherit;
+  font: 600 15px/1 var(--font-ui);
+  transition: transform .2s cubic-bezier(.2, 0, 0, 1), background .16s ease-out;
+}
+.settings-glass-control.is-open .settings-glass-toggle {
+  background: linear-gradient(180deg, rgba(var(--glass-accent-rgb), .075), rgba(var(--glass-accent-rgb), .015));
+}
+.settings-glass-control.is-open .settings-glass-toggle-icon {
+  background: rgba(var(--glass-accent-rgb), .18);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .15), 0 0 16px -7px rgba(var(--glass-glow-a-rgb), .65);
+}
+.settings-glass-control.is-open .settings-glass-toggle-chevron { transform: rotate(180deg); }
+.settings-glass-panel {
+  padding: 13px 16px 14px;
+  border-top: 1px solid rgba(255, 255, 255, .065);
+  animation: settings-glass-panel-in .18s ease-out both;
+}
+@keyframes settings-glass-panel-in {
+  from { opacity: 0; transform: translateY(-4px); }
+  to { opacity: 1; transform: none; }
 }
 .settings-control-head {
   display: flex;
@@ -1178,7 +1440,7 @@ body.zoom-open #toast { z-index: 80; }
   align-items: baseline;
   gap: 8px;
   font: 500 15px/1.2 var(--font-mono);
-  color: var(--data);
+  color: var(--glass-accent-bright);
   font-variant-numeric: tabular-nums;
 }
 .settings-control-tier {
@@ -1210,31 +1472,31 @@ body.zoom-open #toast { z-index: 80; }
   height: 6px;
   border-radius: 999px;
   border: 1px solid rgba(0, 0, 0, .25);
-  background: linear-gradient(90deg, rgba(77, 208, 225, .16), rgba(77, 208, 225, .58));
+  background: linear-gradient(90deg, rgba(var(--glass-accent-rgb), .16), rgba(var(--glass-accent-rgb), .58));
 }
 #glass-clarity::-webkit-slider-thumb {
   -webkit-appearance: none;
   width: 16px;
   height: 16px;
   border-radius: 50%;
-  background: var(--data);
+  background: var(--glass-accent);
   border: 2px solid #0A0F16;
   margin-top: -6px;
-  box-shadow: 0 0 0 3px rgba(77, 208, 225, .18);
+  box-shadow: 0 0 0 3px rgba(var(--glass-accent-rgb), .20);
 }
 #glass-clarity::-moz-range-track {
   height: 6px;
   border-radius: 999px;
-  background: linear-gradient(90deg, rgba(77, 208, 225, .16), rgba(77, 208, 225, .58));
+  background: linear-gradient(90deg, rgba(var(--glass-accent-rgb), .16), rgba(var(--glass-accent-rgb), .58));
 }
 #glass-clarity::-moz-range-thumb {
   width: 14px;
   height: 14px;
   border-radius: 50%;
-  background: var(--data);
+  background: var(--glass-accent);
   border: 2px solid #0A0F16;
 }
-#glass-clarity:focus-visible { outline: 2px solid var(--focus); outline-offset: 4px; border-radius: 999px; }
+#glass-clarity:focus-visible { outline: 2px solid var(--glass-accent-bright); outline-offset: 4px; border-radius: 999px; }
 .settings-ticks {
   position: absolute;
   left: 8px;
@@ -1275,9 +1537,9 @@ body.zoom-open #toast { z-index: 80; }
 .settings-preset:hover { background: rgba(255, 255, 255, .07); color: var(--text-1); }
 .settings-preset.is-on,
 .settings-preset[aria-pressed="true"] {
-  border-color: rgba(77, 208, 225, .55);
-  background: rgba(77, 208, 225, .10);
-  color: var(--data-bright);
+  border-color: rgba(var(--glass-accent-rgb), .58);
+  background: rgba(var(--glass-accent-rgb), .11);
+  color: var(--glass-accent-bright);
 }
 /* 迷你玻璃色块：斜纹代表背后的页面，越通透露得越多 */
 .settings-preset-swatch {
@@ -1293,6 +1555,114 @@ body.zoom-open #toast { z-index: 80; }
 #glass-preset-frosted .settings-preset-swatch { --swatch-tint: .92; }
 #glass-preset-standard .settings-preset-swatch { --swatch-tint: .70; }
 #glass-preset-clear .settings-preset-swatch { --swatch-tint: .34; }
+
+/* ---------- 玻璃配色选择（保留同一块玻璃，只换色彩气质） ---------- */
+.settings-color-block {
+  margin-top: 13px;
+  padding-top: 13px;
+  border-top: 1px solid rgba(255, 255, 255, .075);
+}
+.settings-color-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-bottom: 10px;
+}
+.settings-color-current {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 4px 10px;
+  border-radius: 999px;
+  border: 1px solid rgba(var(--glass-accent-rgb), .30);
+  background: rgba(var(--glass-accent-rgb), .10);
+  color: var(--glass-accent-bright);
+  font: 500 12px/1.2 var(--font-ui);
+  text-shadow: 0 1px 2px rgba(0, 0, 0, .45);
+  transition: background-color .18s ease-out, border-color .18s ease-out, color .18s ease-out;
+}
+.settings-color-current::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  flex: 0 0 6px;
+  border-radius: 50%;
+  background: var(--glass-accent-bright);
+  box-shadow: 0 0 10px rgba(var(--glass-glow-a-rgb), .85);
+}
+.settings-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(92px, 1fr));
+  gap: 8px;
+}
+.settings-theme {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  min-width: 0;
+  height: 40px;
+  padding: 0 12px 0 8px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, .11);
+  background: rgba(255, 255, 255, .04);
+  color: var(--text-2);
+  font: 500 12px/1.2 var(--font-ui);
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background-color .16s ease-out, border-color .16s ease-out, color .16s ease-out, box-shadow .16s ease-out, transform .12s ease-out;
+}
+.settings-theme:hover {
+  background: rgba(255, 255, 255, .075);
+  border-color: rgba(var(--theme-accent-rgb, 255, 255, 255), .48);
+  color: var(--text-1);
+}
+.settings-theme:active { transform: scale(.985); }
+.settings-theme:focus-visible { outline: 2px solid var(--glass-accent-bright); outline-offset: 2px; }
+.settings-theme.is-on,
+.settings-theme[aria-pressed="true"] {
+  border-color: rgba(var(--glass-accent-rgb), .62);
+  background: rgba(var(--glass-accent-rgb), .13);
+  color: var(--glass-accent-bright);
+  box-shadow:
+    0 0 0 1px rgba(var(--glass-accent-rgb), .10),
+    0 8px 20px -12px rgba(var(--glass-glow-a-rgb), .5),
+    inset 0 1px 0 rgba(255, 255, 255, .08);
+}
+/* 像一滴带高光的彩色玻璃珠；每一颗的渐变只用于预览，不改变按钮外的主题。 */
+.settings-theme-swatch {
+  position: relative;
+  flex: 0 0 26px;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 1px solid rgba(255, 255, 255, .28);
+  background: linear-gradient(135deg, var(--swatch-a, #A5F3FC), var(--swatch-b, #38BDF8) 54%, var(--swatch-c, #818CF8));
+  box-shadow:
+    inset 0 1px 1px rgba(255, 255, 255, .48),
+    inset 0 -4px 7px rgba(8, 10, 18, .32),
+    0 3px 8px -2px rgba(0, 0, 0, .55);
+}
+.settings-theme-swatch::after {
+  content: "";
+  position: absolute;
+  left: 18%;
+  top: 12%;
+  width: 44%;
+  height: 28%;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, .46);
+  filter: blur(1.5px);
+  transform: rotate(-18deg);
+}
+.settings-theme-label { min-width: 0; overflow: hidden; text-overflow: ellipsis; }
+.settings-theme[data-glass-theme="abyss"] { --theme-accent-rgb: 77, 208, 225; --swatch-a: #A5F3FC; --swatch-b: #38BDF8; --swatch-c: #818CF8; }
+.settings-theme[data-glass-theme="mint"] { --theme-accent-rgb: 94, 234, 212; --swatch-a: #D1FAE5; --swatch-b: #2DD4BF; --swatch-c: #059669; }
+.settings-theme[data-glass-theme="violet"] { --theme-accent-rgb: 196, 181, 253; --swatch-a: #F3E8FF; --swatch-b: #C084FC; --swatch-c: #7C3AED; }
+.settings-theme[data-glass-theme="rose"] { --theme-accent-rgb: 253, 164, 175; --swatch-a: #FFE4E6; --swatch-b: #FB7185; --swatch-c: #BE185D; }
+.settings-theme[data-glass-theme="amber"] { --theme-accent-rgb: 252, 211, 77; --swatch-a: #FEF9C3; --swatch-b: #FBBF24; --swatch-c: #EA580C; }
+.settings-color-block .settings-note { margin-top: 10px; }
 
 .settings-reset {
   margin-left: auto;
@@ -1355,7 +1725,7 @@ body.zoom-open #toast { z-index: 80; }
   gap: 4px;
   padding: 6px;
   border-radius: 12px;
-  background: rgba(9, 14, 20, var(--glass-scrim-band, .58));
+  background: rgba(var(--glass-scrim-rgb), var(--glass-scrim-band, .58));
   transition: background-color .18s ease-out;
 }
 .settings-jump {
@@ -1379,12 +1749,12 @@ body.zoom-open #toast { z-index: 80; }
 .settings-jump:hover { background: rgba(255, 255, 255, .05); color: var(--text-1); }
 .settings-jump.is-on,
 .settings-jump[aria-current="true"] {
-  border-left-color: var(--data);
-  background: rgba(77, 208, 225, .08);
+  border-left-color: var(--glass-accent);
+  background: rgba(var(--glass-accent-rgb), .09);
   color: var(--text-1);
 }
 .settings-jump.is-on span,
-.settings-jump[aria-current="true"] span { color: var(--data); }
+.settings-jump[aria-current="true"] span { color: var(--glass-accent-bright); }
 
 /* ---------- 内容列 ---------- */
 .settings-content {
@@ -1395,7 +1765,7 @@ body.zoom-open #toast { z-index: 80; }
   padding-bottom: 8px;
 }
 .settings-section {
-  background: rgba(9, 14, 20, var(--glass-scrim, .61));
+  background: rgba(var(--glass-scrim-rgb), var(--glass-scrim, .61));
   border: 1px solid rgba(255, 255, 255, .05);
   border-radius: 18px;
   padding: 22px 24px;
@@ -1408,7 +1778,7 @@ body.zoom-open #toast { z-index: 80; }
   flex: 0 0 auto;
   font: 500 11px/1.5 var(--font-mono);
   letter-spacing: .08em;
-  color: var(--data);
+  color: var(--glass-accent-bright);
 }
 .settings-sec-title {
   margin: 0;
@@ -1420,7 +1790,7 @@ body.zoom-open #toast { z-index: 80; }
 .settings-summary {
   margin: 0 0 12px;
   padding-left: 10px;
-  border-left: 2px solid rgba(77, 208, 225, .38);
+  border-left: 2px solid rgba(var(--glass-accent-rgb), .42);
   font-size: 13px;
   line-height: 1.65;
   color: var(--text-2);
@@ -1440,13 +1810,13 @@ body.zoom-open #toast { z-index: 80; }
   margin: 0;
   padding: 10px 12px;
   border-radius: 12px;
-  border: 1px solid rgba(77, 208, 225, .20);
-  background: rgba(77, 208, 225, .055);
+  border: 1px solid rgba(var(--glass-accent-rgb), .22);
+  background: rgba(var(--glass-accent-rgb), .06);
 }
 .settings-formula-expr {
   display: block;
   font: 500 15px/1.7 var(--font-mono);
-  color: var(--data-bright);
+  color: var(--glass-accent-bright);
   white-space: pre-wrap;
   overflow-wrap: anywhere;
 }
@@ -1569,7 +1939,7 @@ body.zoom-open #toast { z-index: 80; }
   width: 3px;
   height: 12px;
   border-radius: 999px;
-  background: rgba(77, 208, 225, .55);
+  background: rgba(var(--glass-accent-rgb), .60);
 }
 .settings-point-label {
   margin-right: 6px;
@@ -1584,9 +1954,9 @@ body.zoom-open #toast { z-index: 80; }
   height: 22px;
   padding: 0 9px;
   border-radius: 999px;
-  border: 1px solid rgba(77, 208, 225, .35);
-  background: rgba(77, 208, 225, .08);
-  color: var(--data-bright);
+  border: 1px solid rgba(var(--glass-accent-rgb), .38);
+  background: rgba(var(--glass-accent-rgb), .09);
+  color: var(--glass-accent-bright);
   font: 500 11px/1 var(--font-ui);
   white-space: nowrap;
   vertical-align: 1px;
@@ -1594,8 +1964,8 @@ body.zoom-open #toast { z-index: 80; }
   transition: background .12s ease-out, border-color .12s ease-out;
 }
 .settings-point-go:hover {
-  background: rgba(77, 208, 225, .18);
-  border-color: rgba(77, 208, 225, .6);
+  background: rgba(var(--glass-accent-rgb), .18);
+  border-color: rgba(var(--glass-accent-rgb), .62);
 }
 
 /* 被「去看」定位到的页面元素：1.2s 描边脉冲；reduced-motion 下为静态描边 */
@@ -1623,7 +1993,7 @@ body.zoom-open #toast { z-index: 80; }
   gap: 6px 18px;
   padding: 9px 26px 12px;
   border-top: 1px solid rgba(255, 255, 255, .06);
-  background: rgba(9, 14, 20, var(--glass-scrim-band, .58));
+  background: rgba(var(--glass-scrim-rgb), var(--glass-scrim-band, .58));
   font-size: 11px;
   line-height: 1.55;
   color: var(--text-2);
@@ -1665,8 +2035,8 @@ body.settings-open { overflow: hidden; }
   }
   .settings-jump.is-on,
   .settings-jump[aria-current="true"] {
-    border-color: rgba(77, 208, 225, .5);
-    border-left-color: rgba(77, 208, 225, .5);
+    border-color: rgba(var(--glass-accent-rgb), .5);
+    border-left-color: rgba(var(--glass-accent-rgb), .5);
   }
   /* 平板也保留可读行宽，不随面板拉满 */
   .settings-content { max-width: 720px; margin: 0 auto; }
@@ -1680,7 +2050,16 @@ body.settings-open { overflow: hidden; }
   .settings-head h2 { font-size: 20px; }
   .settings-lede { font-size: 12px; }
   .settings-eyebrow { letter-spacing: .12em; }
-  .settings-glass-control { margin: 10px 16px 0; padding: 12px 12px; border-radius: 14px; }
+  .settings-glass-control { margin: 10px 16px 0; padding: 0; border-radius: 14px; }
+  .settings-glass-toggle { padding: 9px 10px 9px 11px; gap: 8px; border-radius: 14px; }
+  .settings-glass-toggle-main { gap: 9px; }
+  .settings-glass-toggle-icon { flex-basis: 28px; width: 28px; height: 28px; border-radius: 9px; font-size: 16px; }
+  .settings-glass-toggle-summary { font-size: 10.5px; gap: 1px 5px; }
+  .settings-glass-toggle-action { gap: 5px; font-size: 10.5px; }
+  .settings-glass-toggle-chevron { width: 22px; height: 22px; font-size: 13px; }
+  .settings-glass-panel { padding: 11px 12px 12px; }
+  .settings-themes { gap: 6px; }
+  .settings-theme { gap: 6px; padding: 0 8px 0 6px; }
   .settings-slider-row { gap: 8px; }
   .settings-end { font-size: 10px; }
   .settings-body { padding: 12px 16px 4px; gap: 12px; }
@@ -1694,7 +2073,181 @@ body.settings-open { overflow: hidden; }
 @media (pointer: coarse) {
   .settings-trigger { min-height: 44px; }
   .settings-preset { min-height: 40px; }
+  .settings-theme { min-height: 44px; }
 }
+
+/* ==========================================================================
+   白天模式 · 主页面组件
+   只作用于主页面与它自己的弹层；设置玻璃层继续使用自己的深色玻璃配色。
+   ========================================================================== */
+html[data-page-theme="day"] body {
+  color: var(--text-1);
+  background:
+    radial-gradient(1100px 520px at 8% -8%, rgba(14, 116, 144, .11), transparent 60%),
+    radial-gradient(900px 480px at 102% 2%, rgba(245, 158, 11, .13), transparent 55%),
+    radial-gradient(900px 600px at 50% 110%, rgba(109, 40, 217, .07), transparent 60%),
+    var(--bg-0);
+}
+
+/* 顶栏：白天选中项是一颗暖阳，夜间选中项是一枚冷月 */
+html[data-page-theme="day"] .theme-switch {
+  background: rgba(255, 255, 255, .74);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 4px 14px -10px rgba(30, 58, 95, .38);
+}
+html[data-page-theme="day"] .theme-option:hover { background: rgba(15, 23, 42, .055); color: var(--text-1); }
+html[data-page-theme="day"] .theme-option[aria-pressed="true"] {
+  color: #3B2400;
+  background: linear-gradient(180deg, #FFE49A, #F8B739);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .72), 0 3px 9px -3px rgba(180, 83, 9, .42);
+}
+html[data-page-theme="day"] .theme-option[aria-pressed="true"] .theme-option-icon { color: #92400E; }
+html[data-page-theme="day"] .settings-trigger {
+  border-color: rgba(4, 120, 87, .42);
+  background: rgba(4, 120, 87, .08);
+  color: #065F46;
+}
+html[data-page-theme="day"] .settings-trigger-icon { color: #047857; }
+html[data-page-theme="day"] .settings-trigger:hover {
+  border-color: #047857;
+  background: rgba(4, 120, 87, .14);
+  color: #022C22;
+}
+html[data-page-theme="day"] .settings-trigger:hover .settings-trigger-icon { color: #065F46; }
+html[data-page-theme="day"] .settings-trigger[aria-expanded="true"] {
+  border-color: #047857;
+  background: rgba(4, 120, 87, .15);
+  color: #064E3B;
+  box-shadow: 0 0 0 1px rgba(4, 120, 87, .16), 0 8px 22px -12px rgba(4, 120, 87, .55);
+}
+html[data-page-theme="day"] .badge,
+html[data-page-theme="day"] .badge-link {
+  background: rgba(255, 255, 255, .80);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .9);
+}
+html[data-page-theme="day"] .badge-link:hover { border-color: var(--data); }
+
+/* 状态徽标 */
+html[data-page-theme="day"] .pill.playing { background: rgba(4, 120, 87, .09); border-color: rgba(4, 120, 87, .28); }
+html[data-page-theme="day"] .pill.dragging { background: rgba(180, 83, 9, .09); border-color: rgba(180, 83, 9, .30); color: var(--param); }
+html[data-page-theme="day"] .pill.converged { background: rgba(14, 116, 144, .09); border-color: rgba(14, 116, 144, .30); }
+html[data-page-theme="day"] .pill.diverged { background: rgba(185, 28, 28, .08); border-color: rgba(185, 28, 28, .28); }
+
+/* 卡片与步骤：演示讲解带暖色强调边与更亮的正文 */
+html[data-page-theme="day"] .card {
+  background: linear-gradient(180deg, rgba(255, 255, 255, .96) 0%, rgba(247, 250, 253, .98) 100%);
+  box-shadow: var(--shadow-card);
+}
+html[data-page-theme="day"] .card[data-highlight="true"] {
+  border-color: rgba(217, 119, 6, .58);
+  box-shadow: 0 0 0 1px rgba(217, 119, 6, .16), 0 18px 44px -30px rgba(217, 119, 6, .50), var(--shadow-card);
+}
+html[data-page-theme="day"] .zone-dot.data { box-shadow: 0 0 10px rgba(14, 116, 144, .32); }
+html[data-page-theme="day"] .zone-dot.param { box-shadow: 0 0 10px rgba(217, 119, 6, .38); }
+html[data-page-theme="day"] .chip-badge { background: rgba(255, 255, 255, .86); }
+html[data-page-theme="day"] .hl-badge {
+  border-color: rgba(180, 83, 9, .38);
+  background: rgba(245, 158, 11, .13);
+  color: var(--param);
+}
+html[data-page-theme="day"] .step-chip.is-done .step-num { border-color: rgba(4, 120, 87, .5); }
+html[data-page-theme="day"] .step-chip.is-active {
+  background: linear-gradient(180deg, rgba(245, 158, 11, .20), rgba(245, 158, 11, .06));
+  border-color: rgba(217, 119, 6, .55);
+}
+html[data-page-theme="day"] .step-chip.is-active .step-num,
+html[data-page-theme="day"] .step-badge {
+  background: #F59E0B;
+  border-color: #D97706;
+  color: #1C1206;
+}
+html[data-page-theme="day"] .step-copy {
+  border-color: rgba(180, 83, 9, .30);
+  border-left-color: #D97706;
+  background: linear-gradient(90deg, rgba(245, 158, 11, .19), rgba(245, 158, 11, .065) 58%, rgba(255, 255, 255, .42));
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .85), 0 6px 16px -14px rgba(180, 83, 9, .45);
+}
+html[data-page-theme="day"] .step-tag {
+  color: #FFF8ED;
+  background: #B45309;
+  border-color: #92400E;
+  box-shadow: 0 3px 9px -5px rgba(146, 64, 14, .65);
+}
+html[data-page-theme="day"] .param-last-step {
+  border-left-color: #64748B;
+  background: #EEF4FA;
+  color: var(--text-1);
+}
+html[data-page-theme="day"] .param-last-step[data-direction="down"] { border-color: var(--ok); }
+html[data-page-theme="day"] .param-last-step[data-direction="up"] { border-color: var(--warn); }
+html[data-page-theme="day"] .legend .sw.block { background: rgba(14, 116, 144, .18); border-color: rgba(14, 116, 144, .48); }
+html[data-page-theme="day"] .lg .dot.current { background: var(--param); box-shadow: 0 0 0 2px rgba(154, 74, 6, .18); }
+html[data-page-theme="day"] .scale .ramp { box-shadow: inset 0 0 0 1px rgba(15, 23, 42, .14); }
+html[data-page-theme="day"] .grad-summary { border-color: rgba(180, 83, 9, .22); background: rgba(245, 158, 11, .075); }
+
+/* 控制条、读数带与开关 */
+html[data-page-theme="day"] .chip.is-on {
+  border-color: rgba(180, 83, 9, .55);
+  background: rgba(245, 158, 11, .14);
+}
+html[data-page-theme="day"] .icon-btn:disabled { background: rgba(148, 163, 184, .13); }
+html[data-page-theme="day"] .btn-primary {
+  background: #F6B43C;
+  border-color: #D98A0B;
+  color: #211604;
+  box-shadow: 0 8px 18px -12px rgba(180, 83, 9, .72), inset 0 1px 0 rgba(255, 255, 255, .48);
+}
+html[data-page-theme="day"] .btn-primary:hover:not(:disabled) { filter: brightness(.975); }
+html[data-page-theme="day"] .btn-primary:disabled {
+  background: #E2E8F0;
+  border-color: transparent;
+  color: #64748B;
+  box-shadow: none;
+}
+html[data-page-theme="day"] input[type="range"]::-webkit-slider-runnable-track {
+  background: linear-gradient(90deg, rgba(217, 119, 6, .22), #D97706);
+  border-color: rgba(120, 53, 15, .14);
+}
+html[data-page-theme="day"] input[type="range"]::-webkit-slider-thumb {
+  background: #D97706;
+  border-color: #FFFFFF;
+  box-shadow: 0 1px 5px rgba(120, 53, 15, .38), 0 0 0 3px rgba(217, 119, 6, .16);
+}
+html[data-page-theme="day"] input[type="range"]::-moz-range-track { background: #D97706; }
+html[data-page-theme="day"] input[type="range"]::-moz-range-thumb { background: #D97706; border-color: #FFFFFF; }
+html[data-page-theme="day"] .switch .track { background: #E2EAF2; border-color: #B6C4D4; }
+html[data-page-theme="day"] .switch input:checked + .track { background: rgba(14, 116, 144, .17); border-color: rgba(14, 116, 144, .55); }
+html[data-page-theme="day"] .readout.status,
+html[data-page-theme="day"] .readouts-main .readout.status { background: linear-gradient(180deg, rgba(245, 158, 11, .105), var(--bg-1)); }
+html[data-page-theme="day"] #toast {
+  border-color: rgba(185, 28, 28, .32);
+  background: rgba(254, 245, 245, .985);
+  color: #991B1B;
+  box-shadow: 0 14px 36px -18px rgba(127, 29, 29, .35);
+}
+
+/* 放大演示层与「有坑的曲面」弹层 */
+html[data-page-theme="day"] .modal-backdrop { background: rgba(30, 41, 59, .40); }
+html[data-page-theme="day"] .zoom-trigger { background: rgba(255, 255, 255, .88); }
+html[data-page-theme="day"] .zoom-trigger:hover { border-color: var(--line-2); background: var(--bg-3); }
+html[data-page-theme="day"] .chart-card.is-zoomed {
+  background: linear-gradient(180deg, #FFFFFF, #F1F6FB);
+  border-color: var(--line-2);
+  box-shadow: 0 30px 82px -32px rgba(30, 41, 59, .40), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+html[data-page-theme="day"] .zoom-close { background: rgba(255, 255, 255, .94); }
+html[data-page-theme="day"] .zoom-close:hover { background: var(--bg-3); border-color: var(--line-2); }
+html[data-page-theme="day"] .nc,
+html[data-page-theme="day"] #nc-panel.nc-modal {
+  border-color: rgba(109, 40, 217, .28);
+  background:
+    linear-gradient(150deg, rgba(109, 40, 217, .085), rgba(109, 40, 217, 0) 42%),
+    linear-gradient(180deg, rgba(250, 248, 255, .985), rgba(255, 255, 255, .995));
+  box-shadow: 0 38px 100px -40px rgba(30, 41, 59, .42), inset 0 1px 0 rgba(255, 255, 255, .95);
+}
+html[data-page-theme="day"] .nc-glyph,
+html[data-page-theme="day"] .nc-badge { background: rgba(109, 40, 217, .085); }
+html[data-page-theme="day"] .nc-body { border-top-color: rgba(109, 40, 217, .16); }
+html[data-page-theme="day"] .nc-foot { border-top-color: rgba(109, 40, 217, .15); }
 
 </style>
 <style data-source="src/particles.css">
@@ -1745,6 +2298,41 @@ body.settings-open { overflow: hidden; }
   .particle-view #particle-canvas { height: clamp(285px, 54vh, 540px); }
 }
 
+/* 白天模式：同一套三维实验，换成浅色「日间观察舱」。画布内部色板由 particlePage.js 同步切换。 */
+html[data-page-theme="day"] .particle-view {
+  --line: #C9D5E2;
+  --muted: #475569;
+  --yellow: #92400E;
+}
+html[data-page-theme="day"] .particle-view .stage {
+  background: #F8FAFC;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .95), 0 12px 30px -26px rgba(30, 58, 95, .38);
+}
+html[data-page-theme="day"] .particle-view .stage-footer { color: var(--muted); }
+html[data-page-theme="day"] .particle-view .particle-controls button {
+  background: #FFFFFF;
+  color: #0F172A;
+  border-color: var(--line);
+}
+html[data-page-theme="day"] .particle-view .particle-controls button:hover:not(:disabled) { border-color: #64748B; background: #F8FAFC; }
+html[data-page-theme="day"] .particle-view .particle-controls button[aria-pressed="true"],
+html[data-page-theme="day"] .particle-view .particle-controls #particle-play {
+  background: linear-gradient(180deg, #FBC34D, #F2A81D);
+  color: #211604;
+  border-color: #D98A0B;
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, .48), 0 4px 10px -6px rgba(180, 83, 9, .55);
+}
+html[data-page-theme="day"] .particle-view .light-key i {
+  background: linear-gradient(to right, #92400E, #F59E0B);
+  box-shadow: inset 0 0 0 1px rgba(120, 53, 15, .12);
+}
+html[data-page-theme="day"] .particle-view .particle-cell {
+  background: hsl(38, 94%, calc(28% + 48% * var(--light, .26)));
+  box-shadow: inset 0 0 0 1px rgba(120, 53, 15, .16);
+}
+html[data-page-theme="day"] .particle-view .particle-cell:hover { outline-color: #0F172A; }
+html[data-page-theme="day"] .particle-view .measure { background: rgba(255, 255, 255, .62); }
+
 </style>
 <!-- 单文件版：由 tools/build-standalone.mjs 从 index.html + src/ 内联生成；修改请改源文件后重新生成。 -->
 </head>
@@ -1770,6 +2358,10 @@ body.settings-open { overflow: hidden; }
         <button id="show-teaching" type="button" class="chip is-on" aria-controls="teaching-view" aria-pressed="true">二维教学</button>
         <button id="show-particles" type="button" class="chip" aria-controls="particle-view" aria-pressed="false">三维粒子实验</button>
       </nav>
+      <div id="page-theme-switch" class="theme-switch" role="group" aria-label="主页面主题">
+        <button type="button" class="theme-option" id="theme-day" data-page-theme="day" aria-pressed="false" title="切换到白天模式"><span class="theme-option-icon" aria-hidden="true">☀</span><span>白天</span></button>
+        <button type="button" class="theme-option" id="theme-night" data-page-theme="night" aria-pressed="true" title="切换到黑夜模式"><span class="theme-option-icon" aria-hidden="true">☾</span><span>黑夜</span></button>
+      </div>
       <span class="pill paused" id="topbar-status" role="status"><span class="dot" aria-hidden="true"></span><span class="pill-text">已暂停</span></span>
       <button id="open-settings" class="settings-trigger" type="button"
               aria-haspopup="dialog" aria-controls="settings-view" aria-expanded="false"
@@ -2073,36 +2665,70 @@ body.settings-open { overflow: hidden; }
       <div class="settings-head-text">
         <p class="settings-eyebrow" id="settings-eyebrow">Settings · Principles</p>
         <h2 id="settings-title">设置与原理</h2>
-        <p id="settings-desc" class="settings-lede">调整玻璃清晰度，并读一读这个实验台背后的线性回归与梯度下降。</p>
+        <p id="settings-desc" class="settings-lede">调整玻璃清晰度与配色，并读一读这个实验台背后的线性回归与梯度下降。</p>
       </div>
       <button id="close-settings" class="settings-close" type="button" aria-label="关闭设置">
         <span aria-hidden="true">✕</span>
       </button>
     </header>
 
-    <section class="settings-glass-control" aria-labelledby="glass-clarity-label">
-      <div class="settings-control-head">
-        <label id="glass-clarity-label" class="settings-control-label" for="glass-clarity">玻璃清晰度</label>
-        <output id="glass-clarity-value" class="settings-control-value" for="glass-clarity">
-          <span id="glass-clarity-pct">64%</span><span id="glass-clarity-tier" class="settings-control-tier">标准</span>
-        </output>
-      </div>
-      <div class="settings-slider-row">
-        <span class="settings-end" aria-hidden="true">磨砂</span>
-        <div class="settings-slider-wrap">
-          <input id="glass-clarity" type="range" min="0" max="100" step="1" value="64"
-                 aria-valuetext="64%，标准玻璃">
-          <div class="settings-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+    <section id="glass-adjust" class="settings-glass-control" aria-labelledby="glass-adjust-title">
+      <button type="button" class="settings-glass-toggle" id="glass-adjust-toggle"
+              aria-expanded="false" aria-controls="glass-adjust-panel">
+        <span class="settings-glass-toggle-main">
+          <span class="settings-glass-toggle-icon" aria-hidden="true">◐</span>
+          <span class="settings-glass-toggle-copy">
+            <span id="glass-adjust-title" class="settings-control-label settings-glass-toggle-title">玻璃外观</span>
+            <span class="settings-glass-toggle-summary">
+              <span id="glass-adjust-clarity">清晰度 64% · 标准玻璃</span>
+              <span class="settings-glass-sep" aria-hidden="true">·</span>
+              <span id="glass-adjust-theme" class="settings-glass-summary-theme">配色 深海蓝</span>
+            </span>
+          </span>
+        </span>
+        <span class="settings-glass-toggle-action">
+          <span id="glass-adjust-action">展开调节</span>
+          <span class="settings-glass-toggle-chevron" aria-hidden="true">⌄</span>
+        </span>
+      </button>
+      <div id="glass-adjust-panel" class="settings-glass-panel" hidden>
+        <div class="settings-control-head">
+          <label id="glass-clarity-label" class="settings-control-label" for="glass-clarity">玻璃清晰度</label>
+          <output id="glass-clarity-value" class="settings-control-value" for="glass-clarity">
+            <span id="glass-clarity-pct">64%</span><span id="glass-clarity-tier" class="settings-control-tier">标准</span>
+          </output>
         </div>
-        <span class="settings-end" aria-hidden="true">通透</span>
+        <div class="settings-slider-row">
+          <span class="settings-end" aria-hidden="true">磨砂</span>
+          <div class="settings-slider-wrap">
+            <input id="glass-clarity" type="range" min="0" max="100" step="1" value="64"
+                   aria-valuetext="64%，标准玻璃">
+            <div class="settings-ticks" aria-hidden="true"><span></span><span></span><span></span></div>
+          </div>
+          <span class="settings-end" aria-hidden="true">通透</span>
+        </div>
+        <div class="settings-presets" role="group" aria-label="清晰度预设">
+          <button type="button" class="settings-preset" id="glass-preset-frosted" data-clarity="18" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>磨砂</button>
+          <button type="button" class="settings-preset" id="glass-preset-standard" data-clarity="64" aria-pressed="true"><span class="settings-preset-swatch" aria-hidden="true"></span>标准</button>
+          <button type="button" class="settings-preset" id="glass-preset-clear" data-clarity="100" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>通透</button>
+          <button type="button" class="settings-reset" id="glass-clarity-reset" disabled>恢复默认</button>
+        </div>
+        <p class="settings-note">往左更磨砂：背景更模糊、底色更实；往右更通透：能看见背后的演示。内容区始终保有可读底衬。</p>
+        <div class="settings-color-block">
+          <div class="settings-color-head">
+            <span id="glass-color-label" class="settings-control-label">玻璃配色</span>
+            <span class="settings-color-current"><span id="glass-theme-name">深海蓝</span></span>
+          </div>
+          <div id="glass-themes" class="settings-themes" role="group" aria-labelledby="glass-color-label">
+            <button type="button" class="settings-theme is-on" id="glass-theme-abyss" data-glass-theme="abyss" aria-pressed="true" title="青蓝 × 紫罗兰"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">深海蓝</span></button>
+            <button type="button" class="settings-theme" id="glass-theme-mint" data-glass-theme="mint" aria-pressed="false" title="薄荷 × 翡翠"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">薄荷绿</span></button>
+            <button type="button" class="settings-theme" id="glass-theme-violet" data-glass-theme="violet" aria-pressed="false" title="紫罗兰 × 洋红"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">暮光紫</span></button>
+            <button type="button" class="settings-theme" id="glass-theme-rose" data-glass-theme="rose" aria-pressed="false" title="玫瑰 × 蜜桃"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">玫瑰粉</span></button>
+            <button type="button" class="settings-theme" id="glass-theme-amber" data-glass-theme="amber" aria-pressed="false" title="琥珀 × 暖橙"><span class="settings-theme-swatch" aria-hidden="true"></span><span class="settings-theme-label">琥珀金</span></button>
+          </div>
+          <p class="settings-note">换一种玻璃色：底色、光晕和控件强调色一起变化；模糊、透光、细噪点与高光描边始终保留。</p>
+        </div>
       </div>
-      <div class="settings-presets" role="group" aria-label="清晰度预设">
-        <button type="button" class="settings-preset" id="glass-preset-frosted" data-clarity="18" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>磨砂</button>
-        <button type="button" class="settings-preset" id="glass-preset-standard" data-clarity="64" aria-pressed="true"><span class="settings-preset-swatch" aria-hidden="true"></span>标准</button>
-        <button type="button" class="settings-preset" id="glass-preset-clear" data-clarity="100" aria-pressed="false"><span class="settings-preset-swatch" aria-hidden="true"></span>通透</button>
-        <button type="button" class="settings-reset" id="glass-clarity-reset" disabled>恢复默认</button>
-      </div>
-      <p class="settings-note">往左更磨砂：背景更模糊、底色更实；往右更通透：能看见背后的演示。内容区始终保有可读底衬。</p>
     </section>
 
     <div class="settings-body">
@@ -3454,6 +4080,70 @@ var LG_CANVAS = (function () {
   'use strict';
 
   /**
+   * 夜间是默认画布色板；白天只切换 CSS 变量，不改变任何数值或几何。
+   * 缓存的键是 data-page-theme，切换主题后下一次绘制自动换新色板。
+   */
+  var paletteCache = { key: null, values: null };
+
+  function palette() {
+    var root = typeof document !== 'undefined' ? document.documentElement : null;
+    var key = root && root.getAttribute && root.getAttribute('data-page-theme') === 'day' ? 'day' : 'night';
+    if (paletteCache.key === key && paletteCache.values) return paletteCache.values;
+    var cs = null;
+    try {
+      if (root && typeof window !== 'undefined' && typeof window.getComputedStyle === 'function') {
+        cs = window.getComputedStyle(root);
+      }
+    } catch (err) { cs = null; }
+    function read(name, fallback) {
+      if (!cs) return fallback;
+      var value = cs.getPropertyValue(name);
+      return value && value.trim() ? value.trim() : fallback;
+    }
+    var values = {
+      theme: key,
+      chartBg: read('--bg-chart', '#0E1520'),
+      grid: read('--chart-grid', '#1B2633'),
+      axis: read('--chart-axis', '#2C3A49'),
+      text1: read('--text-1', '#E8EEF5'),
+      text2: read('--text-2', '#A9B7C6'),
+      text3: read('--text-3', '#8B99A9'),
+      data: read('--data', '#4DD0E1'),
+      dataBright: read('--data-bright', '#67E8F9'),
+      dataMid: read('--chart-data-mid', '#2DD4BF'),
+      param: read('--param', '#FFB74D'),
+      loss: read('--loss', '#A78BFA'),
+      warn: read('--warn', '#FBBF24'),
+      down: read('--chart-down', '#5EEAD4'),
+      danger: read('--danger', '#F87171'),
+      grad: read('--grad', '#F97316'),
+      stepArrow: read('--step-arrow', '#34D399'),
+      trail: read('--trail', '#38BDF8'),
+      optimum: read('--optimum', '#22D3A6'),
+      haloRgb: read('--chart-halo-rgb', '10,15,22'),
+      ring: read('--chart-ring', '#0A0F16'),
+      ringSoft: read('--chart-ring-soft', '#0A1019'),
+      tangent: read('--chart-tangent', '#FB923C'),
+      contourLabel: read('--chart-contour-label', '#C7D2FE'),
+      neutral: read('--chart-neutral', '#CBD5E1'),
+      strong: read('--chart-strong', '#FFFFFF'),
+      particleGrid: read('--p-mesh-grid', '#2A3B52'),
+      particleMeshRgb: read('--p-mesh-rgb', '255,255,255'),
+      axisK: read('--p-axis-k', '#83B9F8'),
+      axisB: read('--p-axis-b', '#71CEBA'),
+      axisJ: read('--p-axis-j', '#C8AAF9'),
+      stageBg: read('--p-stage-bg', '#101620'),
+      particleTrailRgb: read('--p-trail-rgb', '255,214,84'),
+      particleHotRgb: read('--p-hot-rgb', '255,226,110'),
+      particleHot: read('--p-hot', '#ffe27a'),
+      particleGlowRgb: read('--p-glow-rgb', '255,214,54'),
+      particleRing: read('--p-ring', '#17120a'),
+    };
+    paletteCache = { key: key, values: values };
+    return values;
+  }
+
+  /**
    * 准备画布：按 CSS 尺寸 × dpr 设置 backing store，并把变换设成「逻辑坐标 → 设备像素」。
    *
    * @param {HTMLCanvasElement} canvas 画布。
@@ -3553,7 +4243,7 @@ var LG_CANVAS = (function () {
       ctx.strokeStyle = o.stroke;
       ctx.strokeText(str, x, y);
     }
-    ctx.fillStyle = o.color || '#8B99A9';
+    ctx.fillStyle = o.color || palette().text3;
     ctx.fillText(str, x, y);
     ctx.restore();
   }
@@ -3565,6 +4255,7 @@ var LG_CANVAS = (function () {
     arrow: arrow,
     hexToRgba: hexToRgba,
     text: text,
+    palette: palette,
   };
 })();
 
@@ -3805,9 +4496,9 @@ window.LGUI.dataView = (function () {
   }
 
   /** 画背景、网格、坐标轴与刻度文字。 */
-  function drawFrame(ctx, view, map) {
+  function drawFrame(ctx, view, map, palette) {
     ctx.save();
-    ctx.fillStyle = '#0E1520';
+    ctx.fillStyle = palette.chartBg;
     C.roundRectPath(ctx, 0, 0, W, H, 10);
     ctx.fill();
 
@@ -3817,7 +4508,7 @@ window.LGUI.dataView = (function () {
 
     var xStep = niceStep(view.xRange[1] - view.xRange[0], 6);
     var yStep = niceStep(view.yRange[1] - view.yRange[0], 6);
-    ctx.strokeStyle = '#1B2633';
+    ctx.strokeStyle = palette.grid;
     ctx.globalAlpha = 0.9;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -3837,7 +4528,7 @@ window.LGUI.dataView = (function () {
     ctx.restore();
 
     // 轴与刻度
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = palette.axis;
     ctx.lineWidth = 1;
     ctx.globalAlpha = 1;
     ctx.beginPath();
@@ -3863,17 +4554,17 @@ window.LGUI.dataView = (function () {
 
     for (var c = 0; c < tx.length; c += 1) {
       C.text(ctx, String(Math.round(tx[c] * 1000) / 1000), map.px(tx[c]), PAD.y1 + 14, {
-        size: 11, color: '#8B99A9', align: 'center', mono: true,
+        size: 11, color: palette.text3, align: 'center', mono: true,
       });
     }
     for (var d = 0; d < ty.length; d += 1) {
       C.text(ctx, String(Math.round(ty[d] * 1000) / 1000), PAD.x0 - 8, map.py(ty[d]) + 4, {
-        size: 11, color: '#8B99A9', align: 'right', mono: true,
+        size: 11, color: palette.text3, align: 'right', mono: true,
       });
     }
 
-    C.text(ctx, 'x', PAD.x1 + 2, PAD.y1 + 14, { size: 12, color: '#A9B7C6' });
-    C.text(ctx, 'y', PAD.x0 - 8, PAD.y0 - 6, { size: 12, color: '#A9B7C6', align: 'right' });
+    C.text(ctx, 'x', PAD.x1 + 2, PAD.y1 + 14, { size: 12, color: palette.text2 });
+    C.text(ctx, 'y', PAD.x0 - 8, PAD.y0 - 6, { size: 12, color: palette.text2, align: 'right' });
     ctx.restore();
   }
 
@@ -3890,11 +4581,12 @@ window.LGUI.dataView = (function () {
     var points = state.points || [];
     var view = state.view;
     var map = makeMap(view);
+    var P = C.palette();
 
-    drawFrame(ctx, view, map);
+    drawFrame(ctx, view, map, P);
 
     if (!points.length) {
-      C.text(ctx, '正在载入数据…', W / 2, H / 2, { size: 13, color: '#8B99A9', align: 'center' });
+      C.text(ctx, '正在载入数据…', W / 2, H / 2, { size: 13, color: P.text3, align: 'center' });
       return;
     }
 
@@ -3919,15 +4611,15 @@ window.LGUI.dataView = (function () {
         var bottom = map.py(Math.min(yhat, p.y));
         ctx.rect(left, top, right - left, bottom - top);
       }
-      ctx.fillStyle = 'rgba(77,208,225,.09)';
+      ctx.fillStyle = C.hexToRgba(P.data, 0.09);
       ctx.fill();
-      ctx.strokeStyle = 'rgba(77,208,225,.38)';
+      ctx.strokeStyle = C.hexToRgba(P.data, 0.40);
       ctx.lineWidth = 1;
       ctx.stroke();
     }
 
     // 残差竖线（常显）
-    ctx.strokeStyle = 'rgba(103,232,249,.55)';
+    ctx.strokeStyle = C.hexToRgba(P.dataBright, 0.55);
     ctx.lineWidth = 1;
     ctx.beginPath();
     for (var j = 0; j < points.length; j += 1) {
@@ -3941,7 +4633,7 @@ window.LGUI.dataView = (function () {
     // 拟合直线（向两端各延伸 8px，靠裁剪收边）
     var xa = view.xRange[0];
     var xb = view.xRange[1];
-    ctx.strokeStyle = '#4DD0E1';
+    ctx.strokeStyle = P.data;
     ctx.lineWidth = 2.5;
     ctx.lineCap = 'round';
     ctx.beginPath();
@@ -3955,14 +4647,14 @@ window.LGUI.dataView = (function () {
       var qy = k * q.x + b;
       ctx.beginPath();
       ctx.arc(map.px(q.x), map.py(qy), 2, 0, Math.PI * 2);
-      ctx.fillStyle = '#2DD4BF';
+      ctx.fillStyle = P.dataMid;
       ctx.fill();
 
       ctx.beginPath();
       ctx.arc(map.px(q.x), map.py(q.y), 4.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#67E8F9';
+      ctx.fillStyle = P.dataBright;
       ctx.fill();
-      ctx.strokeStyle = '#0A0F16';
+      ctx.strokeStyle = P.ring;
       ctx.lineWidth = 2;
       ctx.stroke();
     }
@@ -3972,12 +4664,12 @@ window.LGUI.dataView = (function () {
     var hy = k * hx + b;
     ctx.beginPath();
     ctx.arc(map.px(hx), map.py(hy), 7, 0, Math.PI * 2);
-    ctx.fillStyle = '#0A0F16';
+    ctx.fillStyle = P.ring;
     ctx.fill();
-    ctx.strokeStyle = '#FFB74D';
+    ctx.strokeStyle = P.param;
     ctx.lineWidth = 2;
     ctx.stroke();
-    C.text(ctx, '改 k', map.px(hx) + 11, map.py(hy) - 9, { size: 11, color: '#FFB74D' });
+    C.text(ctx, '改 k', map.px(hx) + 11, map.py(hy) - 9, { size: 11, color: P.param });
 
     ctx.restore();
 
@@ -3985,7 +4677,7 @@ window.LGUI.dataView = (function () {
     var sign = b >= 0 ? '+' : '−';
     var label = 'y = ' + k.toFixed(3) + 'x ' + sign + ' ' + Math.abs(b).toFixed(3);
     C.text(ctx, label, 636, 332, {
-      size: 11, mono: true, color: '#4DD0E1', align: 'end', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+      size: 11, mono: true, color: P.data, align: 'end', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
     });
   }
 
@@ -4034,6 +4726,11 @@ window.LGUI.paramView = (function () {
   var COLORS = [
     '#FEF3C7', '#FDE68A', '#FCD34D', '#FBBF24', '#FB923C', '#F97316',
     '#F43F5E', '#E11D48', '#D946EF', '#A855F7', '#818CF8', '#6366F1',
+  ];
+  /** 白天的等值线同色系加深，避免浅色画布上「越靠里越淡」。 */
+  var COLORS_DAY = [
+    '#B45309', '#C2410C', '#EA580C', '#F97316', '#FB7185', '#F43F5E',
+    '#E11D48', '#DB2777', '#C026D3', '#9333EA', '#7C3AED', '#4F46E5',
   ];
   var ALPHAS = [0.16, 0.155, 0.15, 0.145, 0.14, 0.135, 0.13, 0.125, 0.12, 0.115, 0.11, 0.105];
   var QUANTILES = [0.02, 0.03, 0.05, 0.08, 0.12, 0.17, 0.24, 0.32, 0.42, 0.54, 0.68, 0.82];
@@ -4109,7 +4806,9 @@ window.LGUI.paramView = (function () {
    * @param {{id: string, points: Array<{x:number,y:number}>, view: object}} dataset 数据集。
    */
   function buildSurface(dataset) {
-    var key = dataset.id + '|' + dataset.points.length + '|' + dataset.seed;
+    var palette = C.palette();
+    var colors = palette.theme === 'day' ? COLORS_DAY : COLORS;
+    var key = dataset.id + '|' + dataset.points.length + '|' + dataset.seed + '|' + palette.theme;
     if (cache.key === key) return cache;
 
     var grid = K.lossSurface(dataset.view.kRange, dataset.view.bRange, dataset.points, 81);
@@ -4151,7 +4850,8 @@ window.LGUI.paramView = (function () {
       key: key,
       grid: grid,
       levels: levels,
-      image: renderBands(grid, levels),
+      colors: colors,
+      image: renderBands(grid, levels, colors, palette.theme),
       paths: contours.paths,
       kStar: opt.k,
       bStar: opt.b,
@@ -4164,7 +4864,7 @@ window.LGUI.paramView = (function () {
    * 逐像素分层着色（每像素只算一次，结果缓存为一张离屏图）。
    * 等效于「自大到小依次填 J ≤ level 的凸区域」的 Canvas 叠色结果。
    */
-  function renderBands(grid, levels) {
+  function renderBands(grid, levels, colors, theme) {
     var w = PW;
     var h = PH;
     var off = document.createElement('canvas');
@@ -4185,7 +4885,8 @@ window.LGUI.paramView = (function () {
     var bMax = bs[nB - 1];
     var fk = (nK - 1) / (kMax - kMin);
     var fb = (nB - 1) / (bMax - bMin);
-    var rgb = COLORS.map(function (hex) { return C.hexToRgba(hex, 1).match(/[\d.]+/g).map(Number); });
+    var rgb = colors.map(function (hex) { return C.hexToRgba(hex, 1).match(/[\d.]+/g).map(Number); });
+    var isDay = theme === 'day';
 
     for (var py = 0; py < h; py += 1) {
       var bVal = bMax - ((py + 0.5) / h) * (bMax - bMin);
@@ -4203,13 +4904,13 @@ window.LGUI.paramView = (function () {
         var v1 = row1[ki0] + (row1[ki0 + 1] - row1[ki0]) * tk;
         var v = v0 + (v1 - v0) * tb;
 
-        var r = 14;
-        var g = 21;
-        var bl = 32;
+        var r = isDay ? 248 : 14;
+        var g = isDay ? 250 : 21;
+        var bl = isDay ? 252 : 32;
         for (var li = 11; li >= 0; li -= 1) {
           if (v <= levels[li]) {
             var c = rgb[li];
-            var a = ALPHAS[li];
+            var a = isDay ? Math.min(0.42, ALPHAS[li] * 1.65) : ALPHAS[li];
             r += (c[0] - r) * a;
             g += (c[1] - g) * a;
             bl += (c[2] - bl) * a;
@@ -4301,9 +5002,9 @@ window.LGUI.paramView = (function () {
   }
 
   /** 坐标轴与刻度。 */
-  function drawAxes(ctx, view) {
+  function drawAxes(ctx, view, palette) {
     ctx.save();
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = palette.axis;
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(PAD.x0 + 0.5, PAD.y0);
@@ -4321,33 +5022,33 @@ window.LGUI.paramView = (function () {
       var x = mapPoint(view, k, view.bRange[0]).x;
       ctx.moveTo(x, PAD.y1 + 0.5);
       ctx.lineTo(x, PAD.y1 + 4.5);
-      C.text(ctx, k.toFixed(1), x, PAD.y1 + 15, { size: 11, color: '#8B99A9', align: 'center', mono: true });
+      C.text(ctx, k.toFixed(1), x, PAD.y1 + 15, { size: 11, color: palette.text3, align: 'center', mono: true });
     }
     for (var b = Math.ceil(view.bRange[0] / bStep) * bStep; b <= view.bRange[1] + 1e-9; b += bStep) {
       var y = mapPoint(view, view.kRange[0], b).y;
       ctx.moveTo(PAD.x0 - 4.5, y);
       ctx.lineTo(PAD.x0 + 0.5, y);
-      C.text(ctx, b.toFixed(1), PAD.x0 - 8, y + 4, { size: 11, color: '#8B99A9', align: 'right', mono: true });
+      C.text(ctx, b.toFixed(1), PAD.x0 - 8, y + 4, { size: 11, color: palette.text3, align: 'right', mono: true });
     }
     ctx.stroke();
-    C.text(ctx, 'k', PAD.x1 + 8, PAD.y1 + 15, { size: 12, color: '#A9B7C6' });
-    C.text(ctx, 'b', PAD.x0 - 8, PAD.y0 - 5, { size: 12, color: '#A9B7C6', align: 'right' });
+    C.text(ctx, 'k', PAD.x1 + 8, PAD.y1 + 15, { size: 12, color: palette.text2 });
+    C.text(ctx, 'b', PAD.x0 - 8, PAD.y0 - 5, { size: 12, color: palette.text2, align: 'right' });
     ctx.restore();
   }
 
   /** 画当前点：白心 + 琥珀环（+ 播放中的呼吸环）。 */
-  function drawCurrentPoint(ctx, x, y, playing, now) {
+  function drawCurrentPoint(ctx, x, y, playing, now, palette) {
     if (playing) {
       var t = (now % 1600) / 1600;
       ctx.beginPath();
       ctx.arc(x, y, 9 + t * 6, 0, Math.PI * 2);
-      ctx.strokeStyle = C.hexToRgba('#FFB74D', 0.45 * (1 - t));
+      ctx.strokeStyle = C.hexToRgba(palette.param, 0.45 * (1 - t));
       ctx.lineWidth = 2;
       ctx.stroke();
     }
     var glow = ctx.createRadialGradient(x, y, 0, x, y, 12);
-    glow.addColorStop(0, 'rgba(255,183,77,.22)');
-    glow.addColorStop(1, 'rgba(255,183,77,0)');
+    glow.addColorStop(0, C.hexToRgba(palette.param, 0.22));
+    glow.addColorStop(1, C.hexToRgba(palette.param, 0));
     ctx.beginPath();
     ctx.arc(x, y, 12, 0, Math.PI * 2);
     ctx.fillStyle = glow;
@@ -4355,17 +5056,18 @@ window.LGUI.paramView = (function () {
 
     ctx.beginPath();
     ctx.arc(x, y, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = palette.strong;
     ctx.fill();
-    ctx.strokeStyle = '#FFB74D';
+    ctx.strokeStyle = palette.param;
     ctx.lineWidth = 2;
     ctx.stroke();
   }
 
   /** 箭头：先画深色描边，再画彩色，避免压在等高线上看不清。 */
-  function strokeArrow(ctx, p0, p1, color) {
-    ctx.strokeStyle = 'rgba(10,15,22,.85)';
-    ctx.fillStyle = 'rgba(10,15,22,.85)';
+  function strokeArrow(ctx, p0, p1, color, halo) {
+    var under = 'rgba(' + halo + ',.85)';
+    ctx.strokeStyle = under;
+    ctx.fillStyle = under;
     ctx.lineWidth = 5;
     C.arrow(ctx, p0.x, p0.y, p1.x, p1.y, 10, 8);
     ctx.strokeStyle = color;
@@ -4400,9 +5102,9 @@ window.LGUI.paramView = (function () {
    * 高亮最近这一步：空心圈是上一步，实心点是当前落点，颜色表示损失下降 / 回升。
    * 动画期间再画一个沿这段移动的小点。
    */
-  function drawLastStep(ctx, state, previous, current, now) {
+  function drawLastStep(ctx, state, previous, current, now, palette) {
     var direction = lossDirection(previous.loss, current.loss);
-    var color = direction === 'down' ? '#5EEAD4' : direction === 'up' ? '#FBBF24' : '#CBD5E1';
+    var color = direction === 'down' ? palette.down : direction === 'up' ? palette.warn : palette.neutral;
     var start = mapPoint(state.view, previous.k, previous.b);
     var end = mapPoint(state.view, current.k, current.b);
     var dx = end.x - start.x;
@@ -4415,7 +5117,7 @@ window.LGUI.paramView = (function () {
       ctx.moveTo(start.x, start.y);
       ctx.lineTo(end.x, end.y);
       ctx.lineWidth = 8;
-      ctx.strokeStyle = '#0A1019';
+      ctx.strokeStyle = palette.ringSoft;
       ctx.stroke();
       ctx.lineWidth = 4;
       ctx.strokeStyle = color;
@@ -4424,20 +5126,20 @@ window.LGUI.paramView = (function () {
       var ux = dx / length;
       var uy = dy / length;
       var tip = { x: start.x + dx * 0.65, y: start.y + dy * 0.65 };
-      strokeArrow(ctx, { x: tip.x - ux * 11, y: tip.y - uy * 11 }, tip, color);
+      strokeArrow(ctx, { x: tip.x - ux * 11, y: tip.y - uy * 11 }, tip, color, palette.haloRgb);
     }
 
     var ring = length < 16 ? 11 : 6;
     ctx.beginPath();
     ctx.arc(start.x, start.y, ring, 0, Math.PI * 2);
-    ctx.strokeStyle = '#0A1019';
+    ctx.strokeStyle = palette.ringSoft;
     ctx.lineWidth = 5;
     ctx.stroke();
     ctx.strokeStyle = color;
     ctx.lineWidth = 2;
     ctx.stroke();
     C.text(ctx, '上一步', start.x - 13, start.y - 12, {
-      size: 12, color: color, align: 'right', stroke: '#0A1019',
+      size: 12, color: color, align: 'right', stroke: palette.ringSoft,
     });
 
     if (isStepAnimating(state, now)) {
@@ -4446,7 +5148,7 @@ window.LGUI.paramView = (function () {
       ctx.arc(start.x + dx * t, start.y + dy * t, 4.5, 0, Math.PI * 2);
       ctx.fillStyle = color;
       ctx.fill();
-      ctx.strokeStyle = '#0A1019';
+      ctx.strokeStyle = palette.ringSoft;
       ctx.lineWidth = 1.5;
       ctx.stroke();
     }
@@ -4466,9 +5168,10 @@ window.LGUI.paramView = (function () {
     var ctx = fit.ctx;
     var view = state.view;
     var surf = buildSurface(state.dataset);
+    var P = C.palette();
 
     ctx.save();
-    ctx.fillStyle = '#0E1520';
+    ctx.fillStyle = P.chartBg;
     C.roundRectPath(ctx, 0, 0, W, H, 10);
     ctx.fill();
     ctx.restore();
@@ -4481,7 +5184,7 @@ window.LGUI.paramView = (function () {
     ctx.clip();
 
     for (var pi = 0; pi < surf.paths.length; pi += 1) {
-      ctx.strokeStyle = C.hexToRgba(COLORS[pi % COLORS.length], 0.55);
+      ctx.strokeStyle = C.hexToRgba(surf.colors[pi % surf.colors.length], P.theme === 'day' ? 0.72 : 0.55);
       ctx.lineWidth = 1;
       ctx.stroke(surf.paths[pi]);
     }
@@ -4490,8 +5193,8 @@ window.LGUI.paramView = (function () {
     for (var i = 0; i < surf.labels.length; i += 1) {
       var lab = surf.labels[i];
       C.text(ctx, 'J=' + F.fmtLoss(lab.level), lab.x, lab.y, {
-        size: 9, mono: true, color: '#C7D2FE', align: 'center',
-        stroke: 'rgba(10,15,22,.8)', strokeWidth: 3,
+        size: 9, mono: true, color: P.contourLabel, align: 'center',
+        stroke: 'rgba(' + P.haloRgb + ',.8)', strokeWidth: 3,
       });
     }
 
@@ -4499,7 +5202,7 @@ window.LGUI.paramView = (function () {
     var opt = mapPoint(view, surf.kStar, surf.bStar);
     ctx.beginPath();
     ctx.arc(opt.x, opt.y, 5, 0, Math.PI * 2);
-    ctx.strokeStyle = '#22D3A6';
+    ctx.strokeStyle = P.optimum;
     ctx.lineWidth = 2;
     ctx.stroke();
     ctx.setLineDash([2, 3]);
@@ -4511,7 +5214,7 @@ window.LGUI.paramView = (function () {
     ctx.stroke();
     ctx.setLineDash([]);
     C.text(ctx, '最低点 (' + F.fmtCoord(surf.kStar) + ', ' + F.fmtCoord(surf.bStar) + ')', opt.x, opt.y - 16, {
-      size: 11, mono: true, color: '#22D3A6', align: 'center', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+      size: 11, mono: true, color: P.optimum, align: 'center', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
     });
 
     // 轨迹
@@ -4526,7 +5229,7 @@ window.LGUI.paramView = (function () {
         var p1 = mapPoint(view, hist[startIdx + s].k, hist[startIdx + s].b);
         var p2 = mapPoint(view, hist[startIdx + s + 1].k, hist[startIdx + s + 1].b);
         var alpha = segs <= 1 ? 0.95 : 0.25 + 0.7 * (s / (segs - 1));
-        ctx.strokeStyle = C.hexToRgba('#38BDF8', alpha);
+        ctx.strokeStyle = C.hexToRgba(P.trail, alpha);
         ctx.beginPath();
         ctx.moveTo(p1.x, p1.y);
         ctx.lineTo(p2.x, p2.y);
@@ -4540,12 +5243,12 @@ window.LGUI.paramView = (function () {
       var st = mapPoint(view, hist[0].k, hist[0].b);
       ctx.beginPath();
       ctx.arc(st.x, st.y, 4, 0, Math.PI * 2);
-      ctx.strokeStyle = '#38BDF8';
+      ctx.strokeStyle = P.trail;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       if (!atStart) {
         C.text(ctx, '起点 (' + F.fmtCoord(hist[0].k) + ', ' + F.fmtCoord(hist[0].b) + ')', st.x + 8, st.y + 14, {
-          size: 10, mono: true, color: '#8B99A9', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+          size: 10, mono: true, color: P.text3, stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
         });
       }
     }
@@ -4556,7 +5259,7 @@ window.LGUI.paramView = (function () {
     var gnorm = Math.hypot(g.dk, g.db);
 
     if (hist.length > 1) {
-      drawLastStep(ctx, state, hist[hist.length - 2], hist[hist.length - 1], now);
+      drawLastStep(ctx, state, hist[hist.length - 2], hist[hist.length - 1], now, P);
     } else if (gnorm >= 1e-6) {
       var kSpan = view.kRange[1] - view.kRange[0];
       var bSpan = view.bRange[1] - view.bRange[0];
@@ -4571,38 +5274,38 @@ window.LGUI.paramView = (function () {
       var pUp = { x: cur.x + ux * target, y: cur.y + uy * target };
 
       // 梯度（上坡）
-      strokeArrow(ctx, cur, pUp, '#F97316');
+      strokeArrow(ctx, cur, pUp, P.grad, P.haloRgb);
       C.text(ctx, '∇J 上坡', cur.x + ux * target * 0.55, cur.y + uy * target * 0.55 - 10, {
-        size: 11, color: '#F97316', align: 'center', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 11, color: P.grad, align: 'center', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
 
       // 一步（负梯度，按真实比例）
       var pStep = stretch(cur, { x: cur.x - state.alpha * g.dk * sx, y: cur.y + state.alpha * g.db * sy }, 26);
-      strokeArrow(ctx, cur, pStep, '#34D399');
+      strokeArrow(ctx, cur, pStep, P.stepArrow, P.haloRgb);
       C.text(ctx, '−α∇J', pStep.x + (pStep.x >= cur.x ? 8 : -8), pStep.y + (pStep.y >= cur.y ? 14 : -8), {
-        size: 11, color: '#34D399', align: pStep.x >= cur.x ? 'left' : 'right',
-        stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 11, color: P.stepArrow, align: pStep.x >= cur.x ? 'left' : 'right',
+        stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
     } else {
       C.text(ctx, '梯度 ≈ 0', cur.x + 12, cur.y - 10, {
-        size: 11, color: '#22D3A6', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 11, color: P.optimum, stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
     }
 
-    drawCurrentPoint(ctx, cur.x, cur.y, state.status === 'playing' && !state.reducedMotion, now);
+    drawCurrentPoint(ctx, cur.x, cur.y, state.status === 'playing' && !state.reducedMotion, now, P);
     if (hist.length > 1) {
-      C.text(ctx, '当前落点', cur.x + 13, cur.y - 12, { size: 12, color: '#FFFFFF', stroke: '#0A1019' });
+      C.text(ctx, '当前落点', cur.x + 13, cur.y - 12, { size: 12, color: P.strong, stroke: P.ringSoft });
     }
 
     // 超出视野提示
     if (state.k < view.kRange[0] || state.k > view.kRange[1] || state.b < view.bRange[0] || state.b > view.bRange[1]) {
       C.text(ctx, '当前点超出视野', PAD.x1 - 8, PAD.y0 + 14, {
-        size: 11, color: '#FBBF24', align: 'right', stroke: 'rgba(10,15,22,.9)', strokeWidth: 3,
+        size: 11, color: P.warn, align: 'right', stroke: 'rgba(' + P.haloRgb + ',.9)', strokeWidth: 3,
       });
     }
     ctx.restore();
 
-    drawAxes(ctx, view);
+    drawAxes(ctx, view, P);
   }
 
   return {
@@ -4675,6 +5378,7 @@ window.LGUI.sliceView = (function () {
     var ctx = fit.ctx;
     var points = state.dataset.points;
     var view = state.view;
+    var P = C.palette();
     var kMin = view.kRange[0];
     var kMax = view.kRange[1];
     var kSpan = kMax - kMin;
@@ -4696,13 +5400,13 @@ window.LGUI.sliceView = (function () {
     function py(jv) { return PAD.y1 - (Math.max(0, Math.min(yMax, jv)) / yMax) * PH; }
 
     ctx.save();
-    ctx.fillStyle = '#0E1520';
+    ctx.fillStyle = P.chartBg;
     C.roundRectPath(ctx, 0, 0, W, H, 10);
     ctx.fill();
 
     // 网格
     var yStep = niceStep(yMax, 3);
-    ctx.strokeStyle = '#1B2633';
+    ctx.strokeStyle = P.grid;
     ctx.lineWidth = 1;
     ctx.globalAlpha = 0.9;
     ctx.beginPath();
@@ -4720,7 +5424,7 @@ window.LGUI.sliceView = (function () {
     ctx.globalAlpha = 1;
 
     // 轴
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = P.axis;
     ctx.beginPath();
     ctx.moveTo(PAD.x0 + 0.5, PAD.y0);
     ctx.lineTo(PAD.x0 + 0.5, PAD.y1 + 0.5);
@@ -4733,7 +5437,7 @@ window.LGUI.sliceView = (function () {
     for (var a = 0; a < samples; a += 1) ctx.lineTo(px(values[a]), py(losses[a]));
     ctx.lineTo(px(values[samples - 1]), PAD.y1);
     ctx.closePath();
-    ctx.fillStyle = 'rgba(167,139,250,.10)';
+    ctx.fillStyle = C.hexToRgba(P.loss, 0.10);
     ctx.fill();
 
     ctx.beginPath();
@@ -4741,7 +5445,7 @@ window.LGUI.sliceView = (function () {
       if (bIdx === 0) ctx.moveTo(px(values[bIdx]), py(losses[bIdx]));
       else ctx.lineTo(px(values[bIdx]), py(losses[bIdx]));
     }
-    ctx.strokeStyle = '#A78BFA';
+    ctx.strokeStyle = P.loss;
     ctx.lineWidth = 2;
     ctx.stroke();
 
@@ -4749,7 +5453,7 @@ window.LGUI.sliceView = (function () {
     var curX = px(state.k);
     var curJ = K.loss(state.k, state.b, points);
     ctx.setLineDash([4, 4]);
-    ctx.strokeStyle = 'rgba(255,183,77,.5)';
+    ctx.strokeStyle = C.hexToRgba(P.param, 0.5);
     ctx.lineWidth = 1;
     ctx.beginPath();
     ctx.moveTo(curX, PAD.y0);
@@ -4765,7 +5469,7 @@ window.LGUI.sliceView = (function () {
       var ka = Math.max(kMin, state.k - half);
       var kb = Math.min(kMax, state.k + half);
       ctx.setLineDash([5, 4]);
-      ctx.strokeStyle = '#FB923C';
+      ctx.strokeStyle = P.tangent;
       ctx.lineWidth = 1.5;
       ctx.beginPath();
       ctx.moveTo(px(ka), py(curJ + dk * (ka - state.k)));
@@ -4773,7 +5477,7 @@ window.LGUI.sliceView = (function () {
       ctx.stroke();
       ctx.setLineDash([]);
       C.text(ctx, '切线', px(kb) + 4, py(curJ + dk * (kb - state.k)) + 4, {
-        size: 10, color: '#FB923C', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 10, color: P.tangent, stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
     }
 
@@ -4785,29 +5489,29 @@ window.LGUI.sliceView = (function () {
       var sy = py(sj);
       ctx.beginPath();
       ctx.arc(sx, sy, 3.5, 0, Math.PI * 2);
-      ctx.fillStyle = '#22D3A6';
+      ctx.fillStyle = P.optimum;
       ctx.fill();
       ctx.beginPath();
       ctx.arc(sx, sy, 6.5, 0, Math.PI * 2);
-      ctx.strokeStyle = '#22D3A6';
+      ctx.strokeStyle = P.optimum;
       ctx.lineWidth = 1.5;
       ctx.stroke();
       C.text(ctx, 'k* ' + F.fmtCoord(kStar), sx, Math.min(PAD.y1 + 12, sy + 18), {
-        size: 10, mono: true, color: '#22D3A6', align: 'center', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+        size: 10, mono: true, color: P.optimum, align: 'center', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
       });
     }
 
     // 当前点
     ctx.beginPath();
     ctx.arc(curX, py(curJ), 4, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFB74D';
+    ctx.fillStyle = P.param;
     ctx.fill();
-    ctx.strokeStyle = '#0A0F16';
+    ctx.strokeStyle = P.ring;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // 刻度
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = P.axis;
     ctx.beginPath();
     for (var tk = Math.ceil(kMin); tk <= kMax; tk += 1) {
       var txx = Math.round(px(tk)) + 0.5;
@@ -4822,15 +5526,15 @@ window.LGUI.sliceView = (function () {
     ctx.stroke();
 
     for (var lk = Math.ceil(kMin); lk <= kMax; lk += 1) {
-      C.text(ctx, String(lk), px(lk), PAD.y1 + 14, { size: 11, color: '#8B99A9', align: 'center', mono: true });
+      C.text(ctx, String(lk), px(lk), PAD.y1 + 14, { size: 11, color: P.text3, align: 'center', mono: true });
     }
     for (var ly = 0; ly <= yMax + 1e-9; ly += yStep) {
       C.text(ctx, String(Math.round(ly * 100) / 100), PAD.x0 - 8, py(ly) + 4, {
-        size: 11, color: '#8B99A9', align: 'right', mono: true,
+        size: 11, color: P.text3, align: 'right', mono: true,
       });
     }
-    C.text(ctx, 'k', PAD.x1 + 6, PAD.y1 + 14, { size: 12, color: '#A9B7C6' });
-    C.text(ctx, 'J', PAD.x0 - 8, PAD.y0 - 4, { size: 12, color: '#A9B7C6', align: 'right' });
+    C.text(ctx, 'k', PAD.x1 + 6, PAD.y1 + 14, { size: 12, color: P.text2 });
+    C.text(ctx, 'J', PAD.x0 - 8, PAD.y0 - 4, { size: 12, color: P.text2, align: 'right' });
 
     ctx.restore();
   }
@@ -4871,14 +5575,15 @@ window.LGUI.nonconvexView = (function () {
     var fit = C.fit(canvas, W, H);
     if (!fit.ready) return;
     var ctx = fit.ctx;
+    var P = C.palette();
 
     ctx.save();
-    ctx.fillStyle = '#0E1520';
+    ctx.fillStyle = P.chartBg;
     C.roundRectPath(ctx, 0, 0, W, H, 10);
     ctx.fill();
 
     // 网格
-    ctx.strokeStyle = '#1B2633';
+    ctx.strokeStyle = P.grid;
     ctx.globalAlpha = 0.9;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -4896,7 +5601,7 @@ window.LGUI.nonconvexView = (function () {
     ctx.globalAlpha = 1;
 
     // 轴
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = P.axis;
     ctx.beginPath();
     ctx.moveTo(PAD.x0 + 0.5, PAD.y0);
     ctx.lineTo(PAD.x0 + 0.5, PAD.y1 + 0.5);
@@ -4915,29 +5620,29 @@ window.LGUI.nonconvexView = (function () {
     ctx.beginPath();
     ctx.moveTo(px(xs[0]), py(ys[0]));
     for (var a = 1; a < samples; a += 1) ctx.lineTo(px(xs[a]), py(ys[a]));
-    ctx.strokeStyle = '#A78BFA';
+    ctx.strokeStyle = P.loss;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.lineTo(px(xs[samples - 1]), py(Y_MIN));
     ctx.lineTo(px(xs[0]), py(Y_MIN));
     ctx.closePath();
-    ctx.fillStyle = 'rgba(167,139,250,.08)';
+    ctx.fillStyle = C.hexToRgba(P.loss, 0.08);
     ctx.fill();
 
     // 两个谷 + 坡顶
     var deep = NC.deepValley;
     var shallow = NC.shallowValley;
-    drawValley(ctx, deep.x, deep.fx, '深谷 · 全局最优', '#22D3A6', state.kind === 'global', 16);
-    drawValley(ctx, shallow.x, shallow.fx, '浅谷 · 局部最优', '#FBBF24', state.kind === 'local', -22);
+    drawValley(ctx, deep.x, deep.fx, '深谷 · 全局最优', P.optimum, state.kind === 'global', 16, P);
+    drawValley(ctx, shallow.x, shallow.fx, '浅谷 · 局部最优', P.warn, state.kind === 'local', -22, P);
 
     var peakX = 0.1517;
     ctx.beginPath();
     ctx.arc(px(peakX), py(NC.f(peakX)), 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#8B99A9';
+    ctx.fillStyle = P.text3;
     ctx.fill();
     C.text(ctx, '坡顶', px(peakX), py(NC.f(peakX)) - 8, {
-      size: 10, color: '#8B99A9', align: 'center', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+      size: 10, color: P.text3, align: 'center', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
     });
 
     // 轨迹：每个驻点的 x 画点，相邻点之间沿曲线描一段
@@ -4947,7 +5652,7 @@ window.LGUI.nonconvexView = (function () {
         var x1 = hist[s].x;
         var x2 = hist[s + 1].x;
         var alpha = 0.15 + 0.75 * (s / Math.max(1, hist.length - 2));
-        ctx.strokeStyle = C.hexToRgba('#38BDF8', 0.35);
+        ctx.strokeStyle = C.hexToRgba(P.trail, 0.35);
         ctx.lineWidth = 1;
         ctx.beginPath();
         var steps = 10;
@@ -4961,7 +5666,7 @@ window.LGUI.nonconvexView = (function () {
 
         ctx.beginPath();
         ctx.arc(px(x2), py(NC.f(x2)), 2, 0, Math.PI * 2);
-        ctx.fillStyle = C.hexToRgba('#38BDF8', alpha);
+        ctx.fillStyle = C.hexToRgba(P.trail, alpha);
         ctx.fill();
       }
     }
@@ -4974,7 +5679,7 @@ window.LGUI.nonconvexView = (function () {
     var sy = PH / (Y_MAX - Y_MIN);
     var dx = 34;
     ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = '#FB923C';
+    ctx.strokeStyle = P.tangent;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(cx - dx, cy + slope * (dx / sx) * sy);
@@ -4984,14 +5689,14 @@ window.LGUI.nonconvexView = (function () {
 
     ctx.beginPath();
     ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = P.strong;
     ctx.fill();
-    ctx.strokeStyle = '#FFB74D';
+    ctx.strokeStyle = P.param;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // 刻度
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = P.axis;
     ctx.beginPath();
     for (var tx = -2; tx <= 2; tx += 1) {
       var txx = Math.round(px(tx)) + 0.5;
@@ -5006,24 +5711,24 @@ window.LGUI.nonconvexView = (function () {
     ctx.stroke();
 
     for (var lx = -2; lx <= 2; lx += 1) {
-      C.text(ctx, String(lx), px(lx), PAD.y1 + 14, { size: 11, color: '#8B99A9', align: 'center', mono: true });
+      C.text(ctx, String(lx), px(lx), PAD.y1 + 14, { size: 11, color: P.text3, align: 'center', mono: true });
     }
     for (var ly = -1; ly <= 3; ly += 1) {
-      C.text(ctx, String(ly), PAD.x0 - 8, py(ly) + 4, { size: 11, color: '#8B99A9', align: 'right', mono: true });
+      C.text(ctx, String(ly), PAD.x0 - 8, py(ly) + 4, { size: 11, color: P.text3, align: 'right', mono: true });
     }
-    C.text(ctx, 'x', PAD.x1 + 6, PAD.y1 + 14, { size: 12, color: '#A9B7C6' });
-    C.text(ctx, 'f(x)', PAD.x0 - 8, PAD.y0 - 4, { size: 12, color: '#A9B7C6', align: 'right' });
+    C.text(ctx, 'x', PAD.x1 + 6, PAD.y1 + 14, { size: 12, color: P.text2 });
+    C.text(ctx, 'f(x)', PAD.x0 - 8, PAD.y0 - 4, { size: 12, color: P.text2, align: 'right' });
 
     // 当前读数气泡
     C.text(ctx, 'x=' + F.fmtCoord(state.x), Math.min(PAD.x1 - 8, cx + 10), Math.max(PAD.y0 + 12, cy - 12), {
-      size: 10, mono: true, color: '#FFB74D', stroke: 'rgba(10,15,22,.9)', strokeWidth: 3,
+      size: 10, mono: true, color: P.param, stroke: 'rgba(' + P.haloRgb + ',.9)', strokeWidth: 3,
     });
 
     ctx.restore();
   }
 
   /** 画一个谷底：空心环 + 标签；命中（当前所在谷）时加实心点并提亮标签。 */
-  function drawValley(ctx, x, fx, label, color, active, dy) {
+  function drawValley(ctx, x, fx, label, color, active, dy, palette) {
     var sx = px(x);
     var sy = py(fx);
     ctx.beginPath();
@@ -5039,7 +5744,7 @@ window.LGUI.nonconvexView = (function () {
     }
     C.text(ctx, label, sx, sy + dy, {
       size: 10, color: color, align: 'center',
-      stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+      stroke: 'rgba(' + palette.haloRgb + ',.85)', strokeWidth: 3,
       weight: active ? 600 : 400,
     });
   }
@@ -5470,7 +6175,7 @@ var GD_PARTICLES = (function () {
   }
 
   /** 三个参照面与曲面共用同一组 (k, b, J) 坐标和相机。 */
-  function drawSpace() {
+  function drawSpace(P) {
     var k = field.view.kRange;
     var b = field.view.bRange;
     var z = field.zRange;
@@ -5500,14 +6205,14 @@ var GD_PARTICLES = (function () {
       segment([backK, b[0], heightAt], [backK, b[1], heightAt]);
     }
     meshCtx.lineWidth = 0.9;
-    meshCtx.strokeStyle = '#2A3B52';
+    meshCtx.strokeStyle = P.particleGrid;
     meshCtx.stroke();
 
     var origin = project(k[0], b[0], z[0]);
     var axes = [
-      { point: project(k[1], b[0], z[0]), name: 'k', color: '#83B9F8' },
-      { point: project(k[0], b[1], z[0]), name: 'b', color: '#71CEBA' },
-      { point: project(k[0], b[0], z[1]), name: 'J', color: '#C8AAF9' },
+      { point: project(k[1], b[0], z[0]), name: 'k', color: P.axisK },
+      { point: project(k[0], b[1], z[0]), name: 'b', color: P.axisB },
+      { point: project(k[0], b[0], z[1]), name: 'J', color: P.axisJ },
     ];
     axes.forEach(function (axis) {
       var end = axis.point;
@@ -5518,7 +6223,7 @@ var GD_PARTICLES = (function () {
         window.LG_CANVAS.arrow(meshCtx, origin.x, origin.y, end.x, end.y, 9, 6);
       }
       window.LG_CANVAS.text(meshCtx, axis.name, clamp(end.x + 8, 10, width - 13), clamp(end.y - 8, 14, height - 8), {
-        size: 14, weight: '700', color: axis.color, stroke: '#101620',
+        size: 14, weight: '700', color: axis.color, stroke: P.stageBg,
       });
     });
   }
@@ -5545,10 +6250,11 @@ var GD_PARTICLES = (function () {
   }
 
   function drawMesh() {
+    var P = window.LG_CANVAS.palette();
     meshCtx.setTransform(ratio, 0, 0, ratio, 0, 0);
     meshCtx.clearRect(0, 0, width, height);
     fitSpace();
-    drawSpace();
+    drawSpace(P);
     meshCtx.lineJoin = 'round';
     meshCtx.lineWidth = 0.8;
 
@@ -5572,7 +6278,8 @@ var GD_PARTICLES = (function () {
       });
       // 远处的网线略暗，碗的纵深才读得出来。
       var depth = (sum / line.points.length - near) / span;
-      meshCtx.strokeStyle = 'rgba(255,255,255,' + (0.8 - 0.36 * depth).toFixed(3) + ')';
+      var meshAlpha = P.theme === 'day' ? (0.62 - 0.28 * depth) : (0.8 - 0.36 * depth);
+      meshCtx.strokeStyle = 'rgba(' + P.particleMeshRgb + ',' + meshAlpha.toFixed(3) + ')';
       meshCtx.stroke();
     });
 
@@ -5584,12 +6291,12 @@ var GD_PARTICLES = (function () {
     });
     meshCtx.closePath();
     meshCtx.lineWidth = 1.4;
-    meshCtx.strokeStyle = 'rgba(255,255,255,.95)';
+    meshCtx.strokeStyle = 'rgba(' + P.particleMeshRgb + ',' + (P.theme === 'day' ? '.90' : '.95') + ')';
     meshCtx.stroke();
     meshDirty = false;
   }
 
-  function drawTrail(item) {
+  function drawTrail(item, P) {
     var p = item.p;
     if (p.trail.length < 2) return;
     var multi = mode === 'multi';
@@ -5602,7 +6309,7 @@ var GD_PARTICLES = (function () {
     });
     ctx.setLineDash([3, 3]);
     ctx.lineWidth = multi ? 1 : 1.3;
-    ctx.strokeStyle = multi ? 'rgba(255,214,84,.3)' : 'rgba(255,214,84,.5)';
+    ctx.strokeStyle = 'rgba(' + P.particleTrailRgb + ',' + (multi ? (P.theme === 'day' ? '.38' : '.3') : (P.theme === 'day' ? '.55' : '.5')) + ')';
     ctx.stroke();
     ctx.setLineDash([]);
 
@@ -5613,18 +6320,18 @@ var GD_PARTICLES = (function () {
     ctx.moveTo(from.x, from.y);
     ctx.lineTo(item.screen.x, item.screen.y);
     ctx.lineWidth = multi ? 1.4 : 2.2;
-    ctx.strokeStyle = 'rgba(255,226,110,' + ((multi ? 0.22 : 0.35) + (multi ? 0.45 : 0.6) * p.light).toFixed(3) + ')';
+    ctx.strokeStyle = 'rgba(' + P.particleHotRgb + ',' + ((multi ? 0.22 : 0.35) + (multi ? 0.45 : 0.6) * p.light).toFixed(3) + ')';
     ctx.stroke();
     if (!multi) {
       ctx.beginPath();
       ctx.arc(from.x, from.y, 4, 0, 2 * Math.PI);
       ctx.lineWidth = 1.6;
-      ctx.strokeStyle = '#ffe27a';
+      ctx.strokeStyle = P.particleHot;
       ctx.stroke();
     }
   }
 
-  function drawDot(item, now) {
+  function drawDot(item, now, P) {
     var p = item.p;
     var s = item.screen;
     var single = mode === 'single';
@@ -5634,8 +6341,9 @@ var GD_PARTICLES = (function () {
       : 1;
     var halo = radius + (single ? 6 : 3) + (single ? 16 : 9) * p.light;
     var glow = ctx.createRadialGradient(s.x, s.y, radius / 2, s.x, s.y, halo);
-    glow.addColorStop(0, 'rgba(255,214,54,' + ((single ? 0.62 : 0.5) * p.light * flicker).toFixed(3) + ')');
-    glow.addColorStop(1, 'rgba(255,214,54,0)');
+    var glowStrength = P.theme === 'day' ? 0.78 : 1;
+    glow.addColorStop(0, 'rgba(' + P.particleGlowRgb + ',' + ((single ? 0.62 : 0.5) * p.light * flicker * glowStrength).toFixed(3) + ')');
+    glow.addColorStop(1, 'rgba(' + P.particleGlowRgb + ',0)');
     ctx.beginPath();
     ctx.arc(s.x, s.y, halo, 0, 2 * Math.PI);
     ctx.fillStyle = glow;
@@ -5644,8 +6352,10 @@ var GD_PARTICLES = (function () {
     ctx.globalAlpha = flicker;
     ctx.beginPath();
     ctx.arc(s.x, s.y, radius, 0, 2 * Math.PI);
-    ctx.fillStyle = 'hsl(48, 96%, ' + (30 + 48 * p.light) + '%)';
-    ctx.strokeStyle = '#17120a';
+    ctx.fillStyle = P.theme === 'day'
+      ? 'hsl(38, 96%, ' + (30 + 40 * p.light) + '%)'
+      : 'hsl(48, 96%, ' + (30 + 48 * p.light) + '%)';
+    ctx.strokeStyle = P.particleRing;
     ctx.lineWidth = single ? 1.5 : 1;
     ctx.fill();
     ctx.stroke();
@@ -5658,6 +6368,7 @@ var GD_PARTICLES = (function () {
 
   function draw(now) {
     frameId = 0;
+    var P = window.LG_CANVAS.palette();
     if (meshDirty) drawMesh();
     ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
     ctx.clearRect(0, 0, width, height);
@@ -5672,8 +6383,8 @@ var GD_PARTICLES = (function () {
       return { p: p, k: k, b: b, loss: loss, screen: project(k, b, loss) };
     });
     items.sort(function (a, b) { return b.screen.depth - a.screen.depth; });
-    items.forEach(drawTrail);
-    items.forEach(function (item) { drawDot(item, now); });
+    items.forEach(function (item) { drawTrail(item, P); });
+    items.forEach(function (item) { drawDot(item, now, P); });
 
     var flickering = playing && !reducedMotion.matches && particles.some(function (p) { return p.status === 'oscillating'; });
     if ((transition && t < 1) || flickering) requestDraw();
@@ -5953,12 +6664,23 @@ var GD_PARTICLES = (function () {
     }
   }
 
+  /** 主页面在白天 / 黑夜之间切换时：清掉已缓存的网格，并按新色板重绘。 */
+  function refreshTheme() {
+    var P = window.LG_CANVAS.palette();
+    canvas.setAttribute('aria-label', P.theme === 'day'
+      ? '深灰蓝扁圆网格与琥珀色粒子的三维损失曲面'
+      : '白色扁圆网格与黄色粒子的三维损失曲面');
+    meshDirty = true;
+    if (visible) requestDraw();
+  }
+
   document.addEventListener('visibilitychange', function () {
     if (document.hidden && visible) stop();
   });
   new ResizeObserver(resize).observe(canvas);
   window.LGUI.particleView = {
     setVisible: setVisible,
+    refreshTheme: refreshTheme,
     camera: function () {
       return { yaw: camera.yaw, pitch: camera.pitch, cx: camera.cx, cy: camera.cy, scale: camera.scale };
     },
@@ -5984,7 +6706,7 @@ var LG_SETTINGS_CONTENT = (function () {
   return {
     eyebrow: 'Settings · Principles',
     title: '设置与原理',
-    lede: '这里的每一张图、每一个读数都能对回一条公式：从残差到损失，再从梯度走一步。',
+    lede: '调整玻璃清晰度与配色，再读一读这里的每一张图：它们都能对回一条公式。',
     footer: '口径：J = 1/(2n)·Σe²，MSE = 2J；更新时沿负梯度走一步。',
 
     sections: [
@@ -6104,6 +6826,8 @@ if (typeof window !== 'undefined') {
  *
  * 能力：
  * - 清晰度 0–100 → --glass-blur / --glass-tint / --glass-saturate / --glass-scrim / --glass-scrim-band；
+ * - 五套玻璃配色 → --glass-surface-rgb / --glass-scrim-rgb / --glass-accent* / --glass-glow-*-rgb；
+ * - 玻璃外观调节区可收放：默认折叠为摘要条，展开后调清晰度 / 配色，把空间让给原理介绍；
  * - 三节内容渲染：公式上下标、关键词着色、SVG 示意图、「去看 →」定位按钮；
  * - 目录滚动联动（scroll-spy）、面板内快捷键（Esc / 1 2 3 / [ ]）；
  * - 打开 / 关闭、焦点陷阱、背景 inert、读屏播报、localStorage 记忆。
@@ -6114,7 +6838,9 @@ if (typeof window !== 'undefined') {
   window.LGUI = window.LGUI || {};
 
   var STORAGE_KEY = 'lg.glassClarity.v1';
+  var THEME_STORAGE_KEY = 'lg.glassTheme.v1';
   var DEFAULT_CLARITY = 64;
+  var DEFAULT_THEME = 'abyss';
   var MAX_CLARITY = 100;
   var CLOSE_MS = 120;
   var POINT_MS = 1200;
@@ -6134,6 +6860,44 @@ if (typeof window !== 'undefined') {
   ];
   var KEYWORD_RE = null;
 
+  /**
+   * 玻璃配色：只改变玻璃的底色、光晕和交互强调色；
+   * 模糊、透光、细噪点、高光描边这套玻璃语言保持不变。
+   * 每套配色的底色与底衬都保持足够深，确保最亮背景上正文仍然可读。
+   */
+  var THEMES = [
+    {
+      id: 'abyss', label: '深海蓝', hint: '青蓝 × 紫罗兰',
+      surfaceRgb: '12, 18, 26', scrimRgb: '9, 14, 20', sheenRgb: '120, 145, 175',
+      accent: '#4DD0E1', accentBright: '#67E8F9', accentRgb: '77, 208, 225', accentBrightRgb: '103, 232, 249',
+      glowA: '77, 208, 225', glowB: '167, 139, 250'
+    },
+    {
+      id: 'mint', label: '薄荷绿', hint: '薄荷 × 翡翠',
+      surfaceRgb: '9, 25, 23', scrimRgb: '5, 17, 16', sheenRgb: '110, 175, 165',
+      accent: '#5EEAD4', accentBright: '#99F6E4', accentRgb: '94, 234, 212', accentBrightRgb: '153, 246, 228',
+      glowA: '52, 211, 153', glowB: '45, 212, 191'
+    },
+    {
+      id: 'violet', label: '暮光紫', hint: '紫罗兰 × 洋红',
+      surfaceRgb: '20, 14, 34', scrimRgb: '13, 9, 25', sheenRgb: '155, 135, 205',
+      accent: '#C4B5FD', accentBright: '#DDD6FE', accentRgb: '196, 181, 253', accentBrightRgb: '221, 214, 254',
+      glowA: '167, 139, 250', glowB: '232, 121, 249'
+    },
+    {
+      id: 'rose', label: '玫瑰粉', hint: '玫瑰 × 蜜桃',
+      surfaceRgb: '30, 15, 24', scrimRgb: '21, 10, 17', sheenRgb: '190, 135, 155',
+      accent: '#FDA4AF', accentBright: '#FECDD3', accentRgb: '253, 164, 175', accentBrightRgb: '254, 205, 211',
+      glowA: '251, 113, 133', glowB: '255, 146, 110'
+    },
+    {
+      id: 'amber', label: '琥珀金', hint: '琥珀 × 暖橙',
+      surfaceRgb: '27, 20, 11', scrimRgb: '18, 13, 7', sheenRgb: '190, 155, 100',
+      accent: '#FCD34D', accentBright: '#FEF08A', accentRgb: '252, 211, 77', accentBrightRgb: '254, 240, 138',
+      glowA: '251, 191, 36', glowB: '249, 115, 22'
+    }
+  ];
+
   /** 公式里的 Unicode 上下标 → 真上下标元素。 */
   var SUB_CHARS = { 'ᵢ': 'i', 'ⱼ': 'j', 'ₜ': 't', '₁': '1', '₂': '2', '₃': '3', '₌': '=', 'ₙ': 'n' };
   var SUP_CHARS = { '²': '2', '³': '3', '⁴': '4', 'ⁿ': 'n', 'ᵀ': 'T' };
@@ -6141,6 +6905,8 @@ if (typeof window !== 'undefined') {
   /* 运行期状态（不读取 DOM） */
   var isOpenFlag = false;
   var clarity = DEFAULT_CLARITY;
+  var theme = DEFAULT_THEME;
+  var glassAdjustOpen = false;
   var lastFocused = null;
   var keyBound = false;
   var chromeBound = false;
@@ -6268,6 +7034,47 @@ if (typeof window !== 'undefined') {
     };
   }
 
+  /**
+   * 纯函数：文案 / 存储里的值 → 已注册的配色 id；未知值回退到默认配色。
+   * @param {*} value
+   * @returns {string}
+   */
+  function normalizeTheme(value) {
+    if (typeof value === 'string') {
+      var id = value.trim().toLowerCase();
+      for (var i = 0; i < THEMES.length; i += 1) {
+        if (THEMES[i].id === id) return id;
+      }
+    }
+    return DEFAULT_THEME;
+  }
+
+  /**
+   * 纯函数：配色 → 写入 #settings-view 的 CSS 变量（测试直接调用）。
+   * @param {*} value 配色 id；未知值回退到默认配色。
+   * @returns {{theme:string,label:string,surfaceRgb:string,scrimRgb:string,sheenRgb:string,accent:string,accentBright:string,accentRgb:string,accentBrightRgb:string,glowA:string,glowB:string}}
+   */
+  function themeToVars(value) {
+    var id = normalizeTheme(value);
+    var picked = THEMES[0];
+    for (var i = 0; i < THEMES.length; i += 1) {
+      if (THEMES[i].id === id) { picked = THEMES[i]; break; }
+    }
+    return {
+      theme: picked.id,
+      label: picked.label,
+      surfaceRgb: picked.surfaceRgb,
+      scrimRgb: picked.scrimRgb,
+      sheenRgb: picked.sheenRgb,
+      accent: picked.accent,
+      accentBright: picked.accentBright,
+      accentRgb: picked.accentRgb,
+      accentBrightRgb: picked.accentBrightRgb,
+      glowA: picked.glowA,
+      glowB: picked.glowB
+    };
+  }
+
   /* ------------------------------------------------------------------ *
    * 持久化（读写都不允许抛错）
    * ------------------------------------------------------------------ */
@@ -6289,6 +7096,30 @@ if (typeof window !== 'undefined') {
     try {
       if (typeof localStorage === 'undefined' || !localStorage) return;
       localStorage.setItem(STORAGE_KEY, String(value));
+    } catch (err) {
+      /* 隐私模式 / 配额不足：忽略，不打断交互 */
+    }
+  }
+
+  function readStoredTheme() {
+    try {
+      if (typeof localStorage === 'undefined' || !localStorage) return null;
+      var raw = localStorage.getItem(THEME_STORAGE_KEY);
+      if (typeof raw !== 'string') return null;
+      var id = raw.trim().toLowerCase();
+      for (var i = 0; i < THEMES.length; i += 1) {
+        if (THEMES[i].id === id) return id;
+      }
+      return null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeStoredTheme(value) {
+    try {
+      if (typeof localStorage === 'undefined' || !localStorage) return;
+      localStorage.setItem(THEME_STORAGE_KEY, String(value));
     } catch (err) {
       /* 隐私模式 / 配额不足：忽略，不打断交互 */
     }
@@ -6333,6 +7164,7 @@ if (typeof window !== 'undefined') {
 
     var reset = $('glass-clarity-reset');
     if (reset) reset.disabled = vars.clarity === DEFAULT_CLARITY;
+    setText('glass-adjust-clarity', '清晰度 ' + vars.clarity + '% · ' + tierLabel(vars.clarity));
   }
 
   function setClarity(value, opts) {
@@ -6346,6 +7178,77 @@ if (typeof window !== 'undefined') {
 
   function getClarity() {
     return clarity;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 配色应用
+   * ------------------------------------------------------------------ */
+
+  function applyThemeToDom(vars) {
+    var view = $('settings-view');
+    if (view && view.style && typeof view.style.setProperty === 'function') {
+      view.style.setProperty('--glass-surface-rgb', vars.surfaceRgb);
+      view.style.setProperty('--glass-scrim-rgb', vars.scrimRgb);
+      view.style.setProperty('--glass-sheen-rgb', vars.sheenRgb);
+      view.style.setProperty('--glass-accent', vars.accent);
+      view.style.setProperty('--glass-accent-bright', vars.accentBright);
+      view.style.setProperty('--glass-accent-rgb', vars.accentRgb);
+      view.style.setProperty('--glass-accent-bright-rgb', vars.accentBrightRgb);
+      view.style.setProperty('--glass-glow-a-rgb', vars.glowA);
+      view.style.setProperty('--glass-glow-b-rgb', vars.glowB);
+      view.setAttribute('data-glass-theme', vars.theme);
+    }
+
+    var buttons = all('.settings-theme');
+    for (var i = 0; i < buttons.length; i += 1) {
+      var button = buttons[i];
+      var on = button.getAttribute('data-glass-theme') === vars.theme;
+      if (button.classList) button.classList.toggle('is-on', on);
+      button.setAttribute('aria-pressed', on ? 'true' : 'false');
+    }
+    setText('glass-theme-name', vars.label);
+    setText('glass-adjust-theme', '配色 ' + vars.label);
+  }
+
+  function setTheme(value, opts) {
+    var options = opts || {};
+    var vars = themeToVars(value);
+    theme = vars.theme;
+    applyThemeToDom(vars);
+    if (options.persist !== false) writeStoredTheme(theme);
+    return theme;
+  }
+
+  function getTheme() {
+    return theme;
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 玻璃外观调节区：可收放（默认收起，打开设置或重新打开时复位）
+   * ------------------------------------------------------------------ */
+
+  function applyGlassAdjustState() {
+    var panel = $('glass-adjust-panel');
+    var button = $('glass-adjust-toggle');
+    var section = $('glass-adjust');
+    if (panel) panel.hidden = !glassAdjustOpen;
+    if (button) button.setAttribute('aria-expanded', glassAdjustOpen ? 'true' : 'false');
+    if (section && section.classList) section.classList.toggle('is-open', glassAdjustOpen);
+    setText('glass-adjust-action', glassAdjustOpen ? '收起调节' : '展开调节');
+  }
+
+  function setGlassAdjustOpen(open) {
+    glassAdjustOpen = !!open;
+    applyGlassAdjustState();
+    return glassAdjustOpen;
+  }
+
+  function toggleGlassAdjust() {
+    return setGlassAdjustOpen(!glassAdjustOpen);
+  }
+
+  function isGlassAdjustOpen() {
+    return glassAdjustOpen;
   }
 
   function setDragging(on) {
@@ -6491,6 +7394,8 @@ if (typeof window !== 'undefined') {
 
     view.hidden = false;
     isOpenFlag = true;
+    // 每次打开设置都先收起调节区：摘要条让位给下面的原理介绍，需要时再展开。
+    setGlassAdjustOpen(false);
 
     var trigger = $('open-settings');
     if (trigger) trigger.setAttribute('aria-expanded', 'true');
@@ -7240,6 +8145,14 @@ if (typeof window !== 'undefined') {
       })(closers[c]);
     }
 
+    var adjustToggle = $('glass-adjust-toggle');
+    if (adjustToggle) {
+      adjustToggle.addEventListener('click', function () {
+        var open = toggleGlassAdjust();
+        announce(open ? '已展开玻璃外观调节' : '已收起玻璃外观调节，返回设置与原理');
+      });
+    }
+
     var slider = $('glass-clarity');
     if (slider) {
       slider.addEventListener('input', function (ev) {
@@ -7270,6 +8183,16 @@ if (typeof window !== 'undefined') {
       });
     }
 
+    var themeButtons = all('.settings-theme');
+    for (var t = 0; t < themeButtons.length; t += 1) {
+      (function (button) {
+        button.addEventListener('click', function () {
+          var next = setTheme(button.getAttribute('data-glass-theme'));
+          announce('玻璃配色已切换为「' + themeToVars(next).label + '」');
+        });
+      })(themeButtons[t]);
+    }
+
     if (typeof window.addEventListener === 'function') {
       window.addEventListener('hashchange', function () {
         if (typeof location !== 'undefined' && location.hash === '#settings') open();
@@ -7289,9 +8212,12 @@ if (typeof window !== 'undefined') {
 
     var stored = readStoredClarity();
     setClarity(stored == null ? DEFAULT_CLARITY : stored, { persist: false });
+    var storedTheme = readStoredTheme();
+    setTheme(storedTheme == null ? DEFAULT_THEME : storedTheme, { persist: false });
     renderContent();
     bindSpy();
     applyGrain();
+    setGlassAdjustOpen(false);
 
     if (typeof location !== 'undefined' && location.hash === '#settings') {
       // 让 app.js 先完成绑定（它会监听 lg:modal-change 以暂停播放）
@@ -7316,13 +8242,23 @@ if (typeof window !== 'undefined') {
   var api = {
     DEFAULT_CLARITY: DEFAULT_CLARITY,
     STORAGE_KEY: STORAGE_KEY,
+    DEFAULT_THEME: DEFAULT_THEME,
+    THEME_STORAGE_KEY: THEME_STORAGE_KEY,
+    THEMES: THEMES,
     clarityToVars: clarityToVars,
     scrimFor: scrimFor,
+    normalizeTheme: normalizeTheme,
+    themeToVars: themeToVars,
     open: open,
     close: close,
     isOpen: isOpen,
     getClarity: getClarity,
-    setClarity: setClarity
+    setClarity: setClarity,
+    getTheme: getTheme,
+    setTheme: setTheme,
+    isGlassAdjustOpen: isGlassAdjustOpen,
+    setGlassAdjustOpen: setGlassAdjustOpen,
+    toggleGlassAdjust: toggleGlassAdjust
   };
 
   window.LGUI.settings = api;
@@ -7354,6 +8290,9 @@ if (typeof window !== 'undefined') {
   var NC = window.LG_NONCONVEX;
 
   var HARD_LIMIT = 5000;
+  var PAGE_THEME_KEY = 'lg.pageTheme.v1';
+  var PAGE_THEMES = ['day', 'night'];
+  var pageTheme = 'night';
 
   /** 三张主画布的逻辑尺寸；layoutCanvases() 按容器做 contain 缩放。 */
   var CANVAS_SIZES = [
@@ -7468,6 +8407,74 @@ if (typeof window !== 'undefined') {
     if (!el) return;
     el.textContent = '';
     window.setTimeout(function () { el.textContent = text; }, 30);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 主页面主题：白天 / 黑夜（只换配色与画布色板，不改任何数值与状态）
+   * ------------------------------------------------------------------ */
+
+  function normalizePageTheme(value) {
+    return value === 'day' ? 'day' : 'night';
+  }
+
+  function readStoredPageTheme() {
+    try {
+      if (typeof localStorage === 'undefined' || !localStorage) return null;
+      var raw = localStorage.getItem(PAGE_THEME_KEY);
+      return raw === 'day' || raw === 'night' ? raw : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeStoredPageTheme(value) {
+    try {
+      if (typeof localStorage === 'undefined' || !localStorage) return;
+      localStorage.setItem(PAGE_THEME_KEY, String(value));
+    } catch (err) {
+      /* 隐私模式 / 配额不足：主题照常切换，只是不记忆 */
+    }
+  }
+
+  function syncPageThemeButtons() {
+    var buttons = document.querySelectorAll('.theme-option');
+    for (var i = 0; i < buttons.length; i += 1) {
+      var on = buttons[i].getAttribute('data-page-theme') === pageTheme;
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (buttons[i].classList) buttons[i].classList.toggle('is-on', on);
+    }
+  }
+
+  /**
+   * @param {'day'|'night'|string} value 主题名；未知值回退到夜间。
+   * @param {{persist?:boolean, announce?:boolean}} [opts]
+   */
+  function setPageTheme(value, opts) {
+    var options = opts || {};
+    pageTheme = normalizePageTheme(value);
+    document.documentElement.setAttribute('data-page-theme', pageTheme);
+    syncPageThemeButtons();
+    if (options.persist !== false) writeStoredPageTheme(pageTheme);
+    dirty = true;
+    var particles = window.LGUI && window.LGUI.particleView;
+    if (particles && typeof particles.refreshTheme === 'function') particles.refreshTheme();
+    if (options.announce !== false) announce('主页面已切换到「' + (pageTheme === 'day' ? '白天模式' : '黑夜模式') + '」');
+    return pageTheme;
+  }
+
+  function getPageTheme() {
+    return pageTheme;
+  }
+
+  function bindPageTheme() {
+    var buttons = document.querySelectorAll('.theme-option');
+    for (var i = 0; i < buttons.length; i += 1) {
+      (function (button) {
+        button.addEventListener('click', function () {
+          setPageTheme(button.getAttribute('data-page-theme'));
+        });
+      })(buttons[i]);
+    }
   }
 
   function showToast(text) {
@@ -8990,6 +9997,10 @@ if (typeof window !== 'undefined') {
     $('page-h1').textContent = P.h1;
     $('page-subtitle').textContent = P.subtitle;
 
+    var storedTheme = readStoredPageTheme();
+    setPageTheme(storedTheme == null ? 'night' : storedTheme, { persist: false, announce: false });
+    bindPageTheme();
+
     buildStepRail();
     loadDataset('clean');
     applyStep('step-1', { initial: true, noAutoplay: true });
@@ -9007,6 +10018,15 @@ if (typeof window !== 'undefined') {
     bindViews();
     window.requestAnimationFrame(frame);
   }
+
+  /* 供测试 / 其它界面读取或切换主页面主题。 */
+  window.LGUI.pageTheme = {
+    STORAGE_KEY: PAGE_THEME_KEY,
+    THEMES: PAGE_THEMES.slice(),
+    getTheme: getPageTheme,
+    setTheme: setPageTheme,
+    normalizeTheme: normalizePageTheme
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);

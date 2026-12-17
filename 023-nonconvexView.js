@@ -29,14 +29,15 @@ window.LGUI.nonconvexView = (function () {
     var fit = C.fit(canvas, W, H);
     if (!fit.ready) return;
     var ctx = fit.ctx;
+    var P = C.palette();
 
     ctx.save();
-    ctx.fillStyle = '#0E1520';
+    ctx.fillStyle = P.chartBg;
     C.roundRectPath(ctx, 0, 0, W, H, 10);
     ctx.fill();
 
     // 网格
-    ctx.strokeStyle = '#1B2633';
+    ctx.strokeStyle = P.grid;
     ctx.globalAlpha = 0.9;
     ctx.lineWidth = 1;
     ctx.beginPath();
@@ -54,7 +55,7 @@ window.LGUI.nonconvexView = (function () {
     ctx.globalAlpha = 1;
 
     // 轴
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = P.axis;
     ctx.beginPath();
     ctx.moveTo(PAD.x0 + 0.5, PAD.y0);
     ctx.lineTo(PAD.x0 + 0.5, PAD.y1 + 0.5);
@@ -73,29 +74,29 @@ window.LGUI.nonconvexView = (function () {
     ctx.beginPath();
     ctx.moveTo(px(xs[0]), py(ys[0]));
     for (var a = 1; a < samples; a += 1) ctx.lineTo(px(xs[a]), py(ys[a]));
-    ctx.strokeStyle = '#A78BFA';
+    ctx.strokeStyle = P.loss;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     ctx.lineTo(px(xs[samples - 1]), py(Y_MIN));
     ctx.lineTo(px(xs[0]), py(Y_MIN));
     ctx.closePath();
-    ctx.fillStyle = 'rgba(167,139,250,.08)';
+    ctx.fillStyle = C.hexToRgba(P.loss, 0.08);
     ctx.fill();
 
     // 两个谷 + 坡顶
     var deep = NC.deepValley;
     var shallow = NC.shallowValley;
-    drawValley(ctx, deep.x, deep.fx, '深谷 · 全局最优', '#22D3A6', state.kind === 'global', 16);
-    drawValley(ctx, shallow.x, shallow.fx, '浅谷 · 局部最优', '#FBBF24', state.kind === 'local', -22);
+    drawValley(ctx, deep.x, deep.fx, '深谷 · 全局最优', P.optimum, state.kind === 'global', 16, P);
+    drawValley(ctx, shallow.x, shallow.fx, '浅谷 · 局部最优', P.warn, state.kind === 'local', -22, P);
 
     var peakX = 0.1517;
     ctx.beginPath();
     ctx.arc(px(peakX), py(NC.f(peakX)), 3, 0, Math.PI * 2);
-    ctx.fillStyle = '#8B99A9';
+    ctx.fillStyle = P.text3;
     ctx.fill();
     C.text(ctx, '坡顶', px(peakX), py(NC.f(peakX)) - 8, {
-      size: 10, color: '#8B99A9', align: 'center', stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+      size: 10, color: P.text3, align: 'center', stroke: 'rgba(' + P.haloRgb + ',.85)', strokeWidth: 3,
     });
 
     // 轨迹：每个驻点的 x 画点，相邻点之间沿曲线描一段
@@ -105,7 +106,7 @@ window.LGUI.nonconvexView = (function () {
         var x1 = hist[s].x;
         var x2 = hist[s + 1].x;
         var alpha = 0.15 + 0.75 * (s / Math.max(1, hist.length - 2));
-        ctx.strokeStyle = C.hexToRgba('#38BDF8', 0.35);
+        ctx.strokeStyle = C.hexToRgba(P.trail, 0.35);
         ctx.lineWidth = 1;
         ctx.beginPath();
         var steps = 10;
@@ -119,7 +120,7 @@ window.LGUI.nonconvexView = (function () {
 
         ctx.beginPath();
         ctx.arc(px(x2), py(NC.f(x2)), 2, 0, Math.PI * 2);
-        ctx.fillStyle = C.hexToRgba('#38BDF8', alpha);
+        ctx.fillStyle = C.hexToRgba(P.trail, alpha);
         ctx.fill();
       }
     }
@@ -132,7 +133,7 @@ window.LGUI.nonconvexView = (function () {
     var sy = PH / (Y_MAX - Y_MIN);
     var dx = 34;
     ctx.setLineDash([5, 4]);
-    ctx.strokeStyle = '#FB923C';
+    ctx.strokeStyle = P.tangent;
     ctx.lineWidth = 1.5;
     ctx.beginPath();
     ctx.moveTo(cx - dx, cy + slope * (dx / sx) * sy);
@@ -142,14 +143,14 @@ window.LGUI.nonconvexView = (function () {
 
     ctx.beginPath();
     ctx.arc(cx, cy, 6, 0, Math.PI * 2);
-    ctx.fillStyle = '#FFFFFF';
+    ctx.fillStyle = P.strong;
     ctx.fill();
-    ctx.strokeStyle = '#FFB74D';
+    ctx.strokeStyle = P.param;
     ctx.lineWidth = 2;
     ctx.stroke();
 
     // 刻度
-    ctx.strokeStyle = '#2C3A49';
+    ctx.strokeStyle = P.axis;
     ctx.beginPath();
     for (var tx = -2; tx <= 2; tx += 1) {
       var txx = Math.round(px(tx)) + 0.5;
@@ -164,24 +165,24 @@ window.LGUI.nonconvexView = (function () {
     ctx.stroke();
 
     for (var lx = -2; lx <= 2; lx += 1) {
-      C.text(ctx, String(lx), px(lx), PAD.y1 + 14, { size: 11, color: '#8B99A9', align: 'center', mono: true });
+      C.text(ctx, String(lx), px(lx), PAD.y1 + 14, { size: 11, color: P.text3, align: 'center', mono: true });
     }
     for (var ly = -1; ly <= 3; ly += 1) {
-      C.text(ctx, String(ly), PAD.x0 - 8, py(ly) + 4, { size: 11, color: '#8B99A9', align: 'right', mono: true });
+      C.text(ctx, String(ly), PAD.x0 - 8, py(ly) + 4, { size: 11, color: P.text3, align: 'right', mono: true });
     }
-    C.text(ctx, 'x', PAD.x1 + 6, PAD.y1 + 14, { size: 12, color: '#A9B7C6' });
-    C.text(ctx, 'f(x)', PAD.x0 - 8, PAD.y0 - 4, { size: 12, color: '#A9B7C6', align: 'right' });
+    C.text(ctx, 'x', PAD.x1 + 6, PAD.y1 + 14, { size: 12, color: P.text2 });
+    C.text(ctx, 'f(x)', PAD.x0 - 8, PAD.y0 - 4, { size: 12, color: P.text2, align: 'right' });
 
     // 当前读数气泡
     C.text(ctx, 'x=' + F.fmtCoord(state.x), Math.min(PAD.x1 - 8, cx + 10), Math.max(PAD.y0 + 12, cy - 12), {
-      size: 10, mono: true, color: '#FFB74D', stroke: 'rgba(10,15,22,.9)', strokeWidth: 3,
+      size: 10, mono: true, color: P.param, stroke: 'rgba(' + P.haloRgb + ',.9)', strokeWidth: 3,
     });
 
     ctx.restore();
   }
 
   /** 画一个谷底：空心环 + 标签；命中（当前所在谷）时加实心点并提亮标签。 */
-  function drawValley(ctx, x, fx, label, color, active, dy) {
+  function drawValley(ctx, x, fx, label, color, active, dy, palette) {
     var sx = px(x);
     var sy = py(fx);
     ctx.beginPath();
@@ -197,7 +198,7 @@ window.LGUI.nonconvexView = (function () {
     }
     C.text(ctx, label, sx, sy + dy, {
       size: 10, color: color, align: 'center',
-      stroke: 'rgba(10,15,22,.85)', strokeWidth: 3,
+      stroke: 'rgba(' + palette.haloRgb + ',.85)', strokeWidth: 3,
       weight: active ? 600 : 400,
     });
   }

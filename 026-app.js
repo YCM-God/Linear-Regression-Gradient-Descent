@@ -20,6 +20,9 @@
   var NC = window.LG_NONCONVEX;
 
   var HARD_LIMIT = 5000;
+  var PAGE_THEME_KEY = 'lg.pageTheme.v1';
+  var PAGE_THEMES = ['day', 'night'];
+  var pageTheme = 'night';
 
   /** 三张主画布的逻辑尺寸；layoutCanvases() 按容器做 contain 缩放。 */
   var CANVAS_SIZES = [
@@ -134,6 +137,74 @@
     if (!el) return;
     el.textContent = '';
     window.setTimeout(function () { el.textContent = text; }, 30);
+  }
+
+  /* ------------------------------------------------------------------ *
+   * 主页面主题：白天 / 黑夜（只换配色与画布色板，不改任何数值与状态）
+   * ------------------------------------------------------------------ */
+
+  function normalizePageTheme(value) {
+    return value === 'day' ? 'day' : 'night';
+  }
+
+  function readStoredPageTheme() {
+    try {
+      if (typeof localStorage === 'undefined' || !localStorage) return null;
+      var raw = localStorage.getItem(PAGE_THEME_KEY);
+      return raw === 'day' || raw === 'night' ? raw : null;
+    } catch (err) {
+      return null;
+    }
+  }
+
+  function writeStoredPageTheme(value) {
+    try {
+      if (typeof localStorage === 'undefined' || !localStorage) return;
+      localStorage.setItem(PAGE_THEME_KEY, String(value));
+    } catch (err) {
+      /* 隐私模式 / 配额不足：主题照常切换，只是不记忆 */
+    }
+  }
+
+  function syncPageThemeButtons() {
+    var buttons = document.querySelectorAll('.theme-option');
+    for (var i = 0; i < buttons.length; i += 1) {
+      var on = buttons[i].getAttribute('data-page-theme') === pageTheme;
+      buttons[i].setAttribute('aria-pressed', on ? 'true' : 'false');
+      if (buttons[i].classList) buttons[i].classList.toggle('is-on', on);
+    }
+  }
+
+  /**
+   * @param {'day'|'night'|string} value 主题名；未知值回退到夜间。
+   * @param {{persist?:boolean, announce?:boolean}} [opts]
+   */
+  function setPageTheme(value, opts) {
+    var options = opts || {};
+    pageTheme = normalizePageTheme(value);
+    document.documentElement.setAttribute('data-page-theme', pageTheme);
+    syncPageThemeButtons();
+    if (options.persist !== false) writeStoredPageTheme(pageTheme);
+    dirty = true;
+    var particles = window.LGUI && window.LGUI.particleView;
+    if (particles && typeof particles.refreshTheme === 'function') particles.refreshTheme();
+    if (options.announce !== false) announce('主页面已切换到「' + (pageTheme === 'day' ? '白天模式' : '黑夜模式') + '」');
+    return pageTheme;
+  }
+
+  function getPageTheme() {
+    return pageTheme;
+  }
+
+  function bindPageTheme() {
+    var buttons = document.querySelectorAll('.theme-option');
+    for (var i = 0; i < buttons.length; i += 1) {
+      (function (button) {
+        button.addEventListener('click', function () {
+          setPageTheme(button.getAttribute('data-page-theme'));
+        });
+      })(buttons[i]);
+    }
   }
 
   function showToast(text) {
@@ -1656,6 +1727,10 @@
     $('page-h1').textContent = P.h1;
     $('page-subtitle').textContent = P.subtitle;
 
+    var storedTheme = readStoredPageTheme();
+    setPageTheme(storedTheme == null ? 'night' : storedTheme, { persist: false, announce: false });
+    bindPageTheme();
+
     buildStepRail();
     loadDataset('clean');
     applyStep('step-1', { initial: true, noAutoplay: true });
@@ -1673,6 +1748,15 @@
     bindViews();
     window.requestAnimationFrame(frame);
   }
+
+  /* 供测试 / 其它界面读取或切换主页面主题。 */
+  window.LGUI.pageTheme = {
+    STORAGE_KEY: PAGE_THEME_KEY,
+    THEMES: PAGE_THEMES.slice(),
+    getTheme: getPageTheme,
+    setTheme: setPageTheme,
+    normalizeTheme: normalizePageTheme
+  };
 
   if (document.readyState === 'loading') {
     document.addEventListener('DOMContentLoaded', init);
